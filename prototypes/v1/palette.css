@@ -1,0 +1,110 @@
+/* Движение .theme-deck и .theme-chip — https://mattrothenberg.com/
+   Состояние группы в прототипах связано с доступностью радиокнопок. */
+.theme-deck {
+  --step: 27px;
+  --page: var(--paper);
+  position: relative;
+  z-index: 50;
+  justify-self: end;
+  width: 22px;
+  height: 29px;
+}
+html:not(.js) .theme-deck { display: none; }
+
+#preview [data-palette-toggle] {
+  position: absolute;
+  inset: -7.5px -5px auto auto;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+[data-palette-samples] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-palette-samples]:not([inert]) { pointer-events: auto; }
+
+/* Область наведения включает промежутки между карточками. */
+[data-palette-samples]:not([inert])::before {
+  content: "";
+  position: absolute;
+  width: calc(8 * var(--step) + 12px);
+  top: -12px;
+  bottom: -10px;
+  right: -8px;
+}
+
+.theme-chip {
+  --move: translate(0, 0);
+  --lift: 0px;
+  --scale: .5;
+  position: absolute;
+  inset: 0;
+  width: 22px;
+  height: 29px;
+  background: linear-gradient(var(--card-ink) 0 64%, var(--card-paper) 64%);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--card-ink), 0 0 0 1.5px var(--page), 0 2px 4px #00000029;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: var(--move) translateY(var(--lift)) scale(var(--scale));
+  transition: transform 0.38s cubic-bezier(0.3, 1.45, 0.4, 1), opacity 0.16s ease-out, visibility 0s linear 0.38s;
+}
+.theme-chip::before, .theme-chip::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  background: var(--card-ink);
+  pointer-events: none;
+}
+.theme-chip::before { width: 8px; height: 2px; bottom: 5.5px; }
+.theme-chip::after { width: 12px; height: 1px; bottom: 3px; opacity: .55; }
+.theme-chip input {
+  position: absolute;
+  inset: 0 -2px;
+  width: 26px;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.theme-chip:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* При закрытии видны выбранный образец и два следующих по кругу. */
+.theme-chip:is([data-depth="0"], [data-depth="1"], [data-depth="2"]) {
+  opacity: 1;
+  visibility: visible;
+  --scale: 1;
+}
+.theme-chip[data-depth="0"] { --current: 1; z-index: 3; }
+.theme-chip[data-depth="1"] { --move: translate(-4px,1px) rotate(-10deg); z-index: 2; }
+.theme-chip[data-depth="2"] { --move: translate(-8px,3px) rotate(-20deg); }
+
+[data-palette-samples]:not([inert]) .theme-chip {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+  --scale: 1;
+  --lift: calc(var(--current,0) * -6px);
+  --move: translate(calc((7 - var(--slot)) * var(--step) * -1), 0);
+  transition-delay: calc(var(--slot) * 22ms), calc(var(--slot) * 22ms), 0s;
+}
+[data-palette-samples]:not([inert]) .theme-chip:hover {
+  --lift: calc(-3px + var(--current,0) * -3px);
+}
+
+@media (width <= 767px) {
+  [data-palette-samples]:not([inert]) .theme-chip {
+    --place: calc(7 - var(--slot));
+    --move: translate(calc(mod(var(--place), 4) * var(--step) * -1), calc(round(down, var(--place) / 4, 1) * 36px));
+  }
+  [data-palette-samples]:not([inert])::before {
+    width: calc(4 * var(--step) + 12px);
+    bottom: -46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-chip { transition: none; }
+}

@@ -1,3 +1,5 @@
+import { palette } from "../palette.mjs";
+
 // Прототип C. Как далеко можно раздвинуть буквы и сохранить быстрый путь к работам?
 const paths = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
@@ -22,13 +24,6 @@ function coil() {
 }
 
 function header({ links, profile, page }) {
-  const options = Array.from({ length: 8 }, (_, index) => {
-    const name = index ? `Палитра ${index + 1}` : "Базовая";
-    return `<label class="sample" title="${name}" data-tone="${index + 1}">
-      <input type="radio" name="palette" aria-label="${name}" value="${index + 1}" ${index ? "" : "checked"}>
-      <span></span></label>`;
-  }).join("");
-
   return `<header class="mast">
     <a class="stamp" href="${links.home}" aria-label="${profile.name} — на главную">ДС</a>
     <button type="button" class="menu-key" data-menu-toggle aria-controls="primary" aria-expanded="false" aria-label="Открыть меню" hidden>
@@ -39,10 +34,7 @@ function header({ links, profile, page }) {
       <a href="${links.resume}">Резюме ${icon("out")}</a>
     </nav>
     <span class="scale" aria-hidden="true"></span>
-    <button type="button" data-palette-toggle aria-controls="samples" aria-expanded="false" aria-label="Выбрать палитру" hidden>
-      <span aria-hidden="true"></span>
-    </button>
-    <div id="samples" role="group" aria-label="Палитра" hidden>${options}</div>
+    ${palette([1, 2, 3, 4, 5, 6, 7, 8])}
   </header>`;
 }
 

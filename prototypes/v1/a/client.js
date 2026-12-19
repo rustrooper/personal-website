@@ -1,4 +1,6 @@
 // A · Страница полностью читается и без этого модуля.
+import { bindPalette } from "../palette.js";
+
 const preview = document.querySelector("#preview");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(width < 768px)");
@@ -13,20 +15,22 @@ function expand(button, open) {
     : ["Выбрать палитру", "Закрыть выбор палитры"];
   button.setAttribute("aria-expanded", String(open));
   button.setAttribute("aria-label", labels[Number(open)]);
-  if (!isMenu) samples.hidden = !open;
+  if (!isMenu) samples.inert = !open;
 }
+
+bindPalette(palette, open => {
+  if (open) expand(menu, false);
+  expand(palette, open);
+});
+menu.addEventListener("click", () => {
+  expand(palette, false);
+  expand(menu, menu.getAttribute("aria-expanded") !== "true");
+});
 
 for (const toggle of [menu, palette]) {
   const group = toggle.parentElement;
   const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
 
-  toggle.addEventListener("click", event => {
-    expand(toggle === menu ? palette : menu, false);
-    expand(toggle, !isOpen());
-    if (toggle === palette && isOpen() && event.detail === 0) {
-      samples.querySelector(":checked").focus();
-    }
-  });
   document.addEventListener("click", event => {
     if (event.target.closest("#prototype")) return;
     if (isOpen() && !group.contains(event.target)) expand(toggle, false);
@@ -46,15 +50,12 @@ for (const toggle of [menu, palette]) {
 }
 
 narrow.addEventListener("change", () => expand(menu, false));
-palette.parentElement.hidden = false;
 
 // Локальная проба. Сохраняем образец только при переходе по внутренним ссылкам.
 function applyTone(tone) {
   const input = samples.querySelector(`input[value="${tone}"]`);
   input.checked = true;
   document.documentElement.dataset.tone = tone;
-  const swatch = input.nextElementSibling;
-  palette.style.setProperty("--sample", getComputedStyle(swatch).getPropertyValue("--sample"));
 
   function tintedUrl(href) {
     const url = new URL(href);

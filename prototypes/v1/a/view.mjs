@@ -1,3 +1,5 @@
+import { palette } from "../palette.mjs";
+
 // A · Маленькие иллюстрации и ссылки в строке сохраняют ритм рассказа.
 const icons = {
   city: `<circle cx="13" cy="8" r="6" fill="#ffb05e"/>
@@ -19,23 +21,6 @@ function icon(name) {
   return `<svg class="icon ${name}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 }
 
-function palette() {
-  const options = Array.from({ length: 8 }, (_, position) => {
-    const name = position ? `Палитра ${position + 1}` : "Базовая";
-    return `<label class="sample" title="${name}">
-      <input type="radio" name="palette" aria-label="${name}" value="${position}" ${position ? "" : "checked"}>
-      <span class="swatch" aria-hidden="true"></span>
-    </label>`;
-  });
-
-  return `<div class="palette" hidden>
-    <button data-palette-toggle aria-controls="samples" aria-expanded="false" aria-label="Выбрать палитру">
-      <span class="swatch" aria-hidden="true"></span>
-    </button>
-    <div id="samples" role="group" aria-label="Выбрать палитру" hidden>${options.join("")}</div>
-  </div>`;
-}
-
 function header({ page, profile, links }) {
   const current = page === "home" ? "Главная" : page === "case" ? "Проекты" : "Agent Mode";
   return `<header>
@@ -48,7 +33,7 @@ function header({ page, profile, links }) {
         <a href="${links.resume}">Резюме</a>
       </div>
     </nav>
-    ${palette()}
+    ${palette([0, 1, 2, 3, 4, 5, 6, 7])}
   </header>`;
 }
 

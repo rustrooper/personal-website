@@ -1,8 +1,10 @@
+import { bindPalette } from "../palette.js";
+
 const preview = document.querySelector("#preview");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const menu = preview.querySelector("[data-menu-toggle]");
 const palette = preview.querySelector("[data-palette-toggle]");
-const papers = preview.querySelector("#papers");
+const papers = preview.querySelector("#samples");
 
 function toggle(button, open) {
   button.setAttribute("aria-expanded", String(open));
@@ -10,20 +12,21 @@ function toggle(button, open) {
     button.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
   } else {
     button.setAttribute("aria-label", open ? "Закрыть выбор палитры" : "Выбрать палитру");
-    papers.hidden = !open;
+    papers.inert = !open;
   }
 }
 
+bindPalette(palette, open => {
+  if (open) toggle(menu, false);
+  toggle(palette, open);
+});
+menu.addEventListener("click", () => {
+  toggle(palette, false);
+  toggle(menu, menu.getAttribute("aria-expanded") !== "true");
+});
+
 for (const button of [menu, palette]) {
   const panel = document.getElementById(button.getAttribute("aria-controls"));
-  button.addEventListener("click", (event) => {
-    const open = button.getAttribute("aria-expanded") !== "true";
-    toggle(button === menu ? palette : menu, false);
-    toggle(button, open);
-    if (open && button === palette && !event.detail) {
-      papers.querySelector(":checked").focus({ preventScroll: true });
-    }
-  });
   const dismiss = (event) => {
     if (event.target.closest("#prototype") || button.getAttribute("aria-expanded") !== "true") return;
     if (!button.contains(event.target) && !panel.contains(event.target)) toggle(button, false);

@@ -13,6 +13,8 @@ const markdown = portfolioMarkdown(origin);
 const styles = "text/css";
 const files = new Map([
   ["/route.svg", "image/svg+xml"],
+  ["/palette.js", "text/javascript"],
+  ["/palette.css", styles],
   ["/switcher.css", styles],
   ["/switcher.js", "text/javascript"],
 ]);
@@ -67,6 +69,7 @@ async function screen({ pathname, searchParams }) {
   <title>${title}</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/${folder}/style.css">
+  <link rel="stylesheet" href="/palette.css">
   <link rel="stylesheet" href="/switcher.css">
   <script>document.documentElement.classList.add("js")</script>
   <script type="module" src="/${folder}/client.js"></script>

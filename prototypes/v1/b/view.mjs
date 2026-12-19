@@ -1,3 +1,5 @@
+import { palette } from "../palette.mjs";
+
 // Прототип B. Удобно ли читать портфолио как оглавление личного издания?
 const paths = {
   arrow: "M3 12h18m-8-8 8 8-8 8",
@@ -21,23 +23,6 @@ function ornament() {
   </svg>`;
 }
 
-function palette() {
-  const papers = ["default", "pine", "sea", "sand", "iris", "berry", "moss", "graphite"];
-  const samples = papers.map((id, i) => {
-    const name = i ? `Палитра ${i + 1}` : "Базовая";
-    return `<label data-paper="${id}" title="${name}">
-      <input type="radio" name="paper" value="${id}" aria-label="${name}" ${i ? "" : "checked"}>
-      <span></span>
-    </label>`;
-  });
-  return `<div class="inks">
-    <button data-palette-toggle aria-label="Выбрать палитру" aria-controls="papers" aria-expanded="false">
-      <span aria-hidden="true"></span>
-    </button>
-    <div id="papers" role="group" aria-label="Выбрать палитру" hidden>${samples.join("")}</div>
-  </div>`;
-}
-
 function heading({ page, profile, links }) {
   return `<header class="mast">
     <a class="stamp" href="${links.home}" aria-label="${profile.name} — на главную"><span>ДС</span></a>
@@ -49,7 +34,7 @@ function heading({ page, profile, links }) {
       <a href="${links.projects}">Проекты</a>
       <a href="${links.resume}">Резюме ${icon("external")}</a>
     </nav>
-    ${palette()}
+    ${palette(["default", "pine", "sea", "sand", "iris", "berry", "moss", "graphite"], "paper")}
   </header>`;
 }
 

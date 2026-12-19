@@ -1,3 +1,5 @@
+import { bindPalette } from "../palette.js";
+
 const preview = document.querySelector("#preview");
 const mast = preview.querySelector(".mast");
 const menu = mast.querySelector("[data-menu-toggle]");
@@ -10,7 +12,7 @@ let open = null;
 
 function setPanel(button) {
   open = button;
-  samples.hidden = open !== palette;
+  samples.inert = open !== palette;
   menu.setAttribute("aria-expanded", open === menu);
   menu.setAttribute("aria-label", open === menu ? "Закрыть меню" : "Открыть меню");
   palette.setAttribute("aria-expanded", open === palette);
@@ -38,15 +40,10 @@ function applyTone(value) {
 mast.classList.add("ready");
 changeWidth();
 compact.addEventListener("change", changeWidth);
-palette.hidden = false;
-radios.forEach((radio, i) => radio.parentElement.style.setProperty("--i", i));
 applyTone(new URL(location.href).searchParams.get("tone"));
 
 menu.addEventListener("click", () => setPanel(open === menu ? null : menu));
-palette.addEventListener("click", event => {
-  setPanel(open === palette ? null : palette);
-  if (open && event.detail === 0) samples.querySelector(":checked").focus();
-});
+bindPalette(palette, visible => setPanel(visible ? palette : null));
 samples.addEventListener("change", event => {
   applyTone(event.target.value);
   const url = new URL(location.href);

@@ -116,7 +116,7 @@
   letter-spacing: -.11em;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
 }
-#menu, [data-menu-toggle], .inks { padding-block-start: 4px }
+#menu, [data-menu-toggle] { padding-block-start: 4px }
 #menu {
   display: flex;
   gap: clamp(16px, 5cqi, 32px);
@@ -132,8 +132,6 @@
 #preview #menu :is([aria-current], a:hover, a:focus-visible) { text-decoration: underline }
 #preview #menu [aria-current] { color: var(--accent) }
 [data-menu-toggle] { display: none }
-.inks { display: none }
-.js .inks { display: contents }
 @media (max-width: 540px) {
   .js [data-menu-toggle] {
     display: flex;
@@ -157,66 +155,8 @@
   .js #menu a { border-bottom: 1px solid var(--line); padding-block: 8px }
 }
 
-/* Набор печатных красок */
-[data-palette-toggle] {
-  grid-area: 1 / 3;
-  margin-top: 4px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-}
-[data-palette-toggle] span, [data-palette-toggle]::before, [data-palette-toggle]::after {
-  content: "";
-  grid-area: 1 / 1;
-  width: 23px;
-  height: 32px;
-  background: var(--ink);
-  border: 1px solid var(--paper);
-  box-shadow: inset 0 -7px var(--paper), 0 0 0 1px var(--line);
-  transform-origin: 50% 90%;
-  border-radius: 2px;
-}
-[data-palette-toggle]::before { transform: rotate(-24deg); background: #53776b }
-[data-palette-toggle]::after { transform: rotate(12deg); background: var(--accent) }
-#papers {
-  grid-area: 2 / 1 / 3 / -1;
-  justify-self: end;
-  margin-top: 8px;
-  display: grid;
-  grid-template-columns: repeat(4, 44px);
-  gap: 4px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 12px;
-  box-shadow: 0 6px 12px #291b0e12;
-}
-#papers label { display: grid; place-items: center; position: relative; height: 52px }
-#papers input { position: absolute; inset: 0; margin: 0; cursor: pointer; opacity: 0 }
-#papers label span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 42px;
-  color: var(--paper);
-  background: var(--accent);
-  box-shadow: inset 0 -8px var(--paper), 0 0 0 1px var(--line);
-  padding-bottom: 8px;
-}
-#papers :checked + span::before { content: "✓"; font-weight: bold }
-#papers :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px }
-@media (min-width: 541px) {
-  #papers { grid-template-columns: repeat(8, 44px); padding: 24px 12px 12px }
-  #papers label:nth-child(1) { --turn: -10deg; --lift: 2px }
-  #papers label:nth-child(2) { --turn: -7deg; --lift: -4px }
-  #papers label:nth-child(3) { --turn: -4deg; --lift: -8px }
-  #papers label:nth-child(4) { --turn: -1deg; --lift: -10px }
-  #papers label:nth-child(5) { --turn: 1deg; --lift: -10px }
-  #papers label:nth-child(6) { --turn: 4deg; --lift: -8px }
-  #papers label:nth-child(7) { --turn: 7deg; --lift: -4px }
-  #papers label:nth-child(8) { --turn: 10deg; --lift: 2px }
-  #papers label { transform: translateY(var(--lift)) rotate(var(--turn)) }
-}
+.theme-deck { grid-area: 1 / 3; margin-top: 4px }
+.theme-chip { --card-ink: var(--accent); --card-paper: var(--paper) }
 
 /* Титульная строка */
 main { padding-top: clamp(28px, 7cqi, 52px) }
@@ -420,7 +360,7 @@ pre code { font: clamp(.9375rem, 2.5cqi, 1.0625rem)/1.55 var(--mono); letter-spa
   [data-slug="internal-portal"] { view-transition-name: title-internal-portal }
   [data-slug="tutormate"] { view-transition-name: title-tutormate }
   :root { transition: background-color .32s }
-  #preview :is(a, button), .stamp span, .icon, #papers span, [data-palette-toggle]::after {
+  #preview :is(a, button), .stamp span, .icon {
     transition: color .16s, transform .16s, border-color .16s;
   }
   .stamp:is(:hover, :focus-visible) span { transform: translateY(2px) }
@@ -428,9 +368,6 @@ pre code { font: clamp(.9375rem, 2.5cqi, 1.0625rem)/1.55 var(--mono); letter-spa
   a:is(:hover, :focus-visible) .arrow { transform: translateX(4px) }
   a:is(:hover, :focus-visible) .back { transform: translateX(-4px) }
   a:is(:hover, :focus-visible) .external { transform: translate(2px, -2px) }
-  [data-palette-toggle]:is([aria-expanded="true"], :hover, :focus-visible)::after { transform: rotate(28deg) }
-  #papers { animation: unfold .26s ease-out; transform-origin: top right }
-  #papers label:is(:hover, :focus-within) span { transform: translateY(-4px) }
   .word.resting::after { animation: blink .9s steps(2, jump-none) infinite }
   .opening:not(:focus-within) > div, #projects:not(:focus-within) > div {
     transform-origin: bottom center;
@@ -438,5 +375,4 @@ pre code { font: clamp(.9375rem, 2.5cqi, 1.0625rem)/1.55 var(--mono); letter-spa
     opacity: calc(1 - var(--turn-out, 0) * .14);
   }
   @keyframes blink { to { opacity: 0 } }
-  @keyframes unfold { from { opacity: 0; transform: scale(.85) rotate(-4deg) } }
 }
