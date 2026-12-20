@@ -1,0 +1,38 @@
+{
+  "name": "resume-landing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "24.x",
+    "pnpm": "10.x"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "check": "astro check --minimumFailingSeverity error",
+    "format": "prettier --write src tests scripts package.json tsconfig.json \"*.config.{ts,mjs}\"",
+    "lint": "prettier --check src tests scripts package.json tsconfig.json \"*.config.{ts,mjs}\" && node scripts/lint-content.ts",
+    "test": "vitest run",
+    "build": "node scripts/build.ts release",
+    "build:local": "node scripts/build.ts local",
+    "preview": "astro preview --host 127.0.0.1 --port 4321"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2",
+    "lenis": "1.3.32"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

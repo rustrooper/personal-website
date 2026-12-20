@@ -1,0 +1,53 @@
+import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
+import { LOCAL_SITE_URL, requireReleaseSiteUrl } from "./src/lib/site-url.ts";
+
+const localBuild = process.env.PORTFOLIO_BUILD_MODE === "local";
+
+// https://docs.astro.build/en/reference/configuration-reference/
+export default defineConfig({
+  site: LOCAL_SITE_URL,
+  output: "static",
+  outDir: localBuild ? "./dist-local" : "./dist",
+  trailingSlash: "always",
+  devToolbar: { enabled: false },
+  compressHTML: true,
+  integrations: [
+    {
+      name: "portfolio-build",
+      // https://docs.astro.build/en/reference/integrations-reference/#astroconfigsetup
+      hooks: {
+        "astro:config:setup": ({ command, config, updateConfig }) => {
+          if (command !== "build") return;
+
+          if (localBuild) {
+            if (
+              config.outDir.href !== new URL("dist-local/", config.root).href
+            ) {
+              throw new Error("Local builds must write to dist-local/.");
+            }
+            updateConfig({ site: LOCAL_SITE_URL });
+            return;
+          }
+
+          updateConfig({ site: requireReleaseSiteUrl(process.env.SITE_URL) });
+          // Task 4.1.3 will replace this guard with publication validation.
+          throw new Error(
+            "Release content is not ready. Complete task 4.1.3 before building dist/.",
+          );
+        },
+      },
+    },
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return pathname === "/" || pathname.startsWith("/projects/");
+      },
+    }),
+  ],
+  // https://tailwindcss.com/docs/installation/framework-guides/astro
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

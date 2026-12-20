@@ -3,8 +3,14 @@ node_modules/
 
 # Build output and tooling cache
 dist/
+dist-local/
+.astro/
 coverage/
 .vite/
+.tooling/
+reports/
+playwright-report/
+test-results/
 
 # Local environment variables
 .env
