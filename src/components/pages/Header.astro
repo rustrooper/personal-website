@@ -1,0 +1,141 @@
+---
+import type { Portfolio } from "../../lib/content/portfolio";
+interface Props {
+  profile: Portfolio["profile"];
+  page: "home" | "case" | "error";
+}
+const { profile, page } = Astro.props;
+const label = { home: "Главная", case: "Проекты", error: "Меню" }[page];
+---
+
+<header class="grid items-center mb-10 gap-x-4 md:gap-x-5">
+  <a
+    class="stamp grid place-items-center"
+    href="/"
+    aria-label={profile.initials + " — " + profile.name + ", на главную"}
+  >
+    <span class="grid place-items-center">{profile.initials}</span>
+  </a>
+  <nav aria-label="Основная навигация">
+    <button
+      hidden
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu"
+      aria-label={"Открыть меню — " + label}
+    >
+      {label}
+    </button>
+    <div id="menu">
+      <a href="/" aria-current={page === "home" ? "page" : undefined}>
+        Главная
+      </a>
+      <span aria-hidden="true">/</span>
+      <a href={profile.resume}>Резюме</a>
+    </div>
+  </nav>
+  <slot name="palette" />
+</header>
+<script src="../../scripts/menu.ts"></script>
+
+<style>
+  header {
+    grid-template-columns: 30px minmax(0, 1fr) 32px;
+    grid-template-rows: 30px auto;
+    font-size: var(--nav-size);
+    letter-spacing: -0.025em;
+  }
+  a {
+    text-decoration: none;
+  }
+  .stamp {
+    width: var(--target);
+    height: var(--target);
+    margin-inline: -7px;
+  }
+  .stamp span {
+    width: 30px;
+    height: 30px;
+    border: 2px solid;
+    border-radius: 5px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    transform: rotate(-3deg);
+    box-shadow: 0 3px currentColor;
+  }
+  nav {
+    display: contents;
+  }
+  button {
+    display: none;
+    min-height: var(--target);
+    justify-self: start;
+  }
+  button::after {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 4px 10px;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg);
+  }
+  button[aria-expanded="true"]::after {
+    transform: rotate(225deg) translate(-2px, -2px);
+  }
+  #menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #menu span {
+    font-size: 0.8em;
+    color: var(--line);
+  }
+  #menu a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--muted);
+  }
+  #menu a:is([aria-current], :focus-visible, :hover) {
+    color: var(--ink);
+  }
+  [aria-current] {
+    font-weight: 500;
+  }
+  @media (width < 768px) {
+    header {
+      grid-template-rows: minmax(30px, auto) auto;
+    }
+    .stamp,
+    button {
+      margin-block: -7px;
+    }
+    button:not([hidden]) {
+      display: block;
+    }
+    button:not([hidden])[aria-expanded="false"] + #menu {
+      display: none;
+    }
+    #menu {
+      display: grid;
+      grid-area: 2/1/3/-1;
+      gap: 0;
+      margin-top: 20px;
+      border-block: 1px solid var(--line);
+    }
+    #menu span {
+      display: none;
+    }
+    #menu a:last-child {
+      border-top: 1px solid var(--edge);
+    }
+    [aria-current]::after {
+      content: "✓" / "";
+      margin-inline-start: auto;
+    }
+  }
+</style>

@@ -1,18 +1,9 @@
 ---
-import "../styles/global.css";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getPortfolio } from "../lib/content/portfolio";
+const { profile } = await getPortfolio();
 ---
 
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Проверка среды</title>
-  </head>
-  <body>
-    <main class="min-h-screen">
-      <h1>Проверка среды</h1>
-    </main>
-  </body>
-</html>
+<SiteLayout profile={profile} page="home" title="Проверка среды">
+  <h1>Проверка среды</h1>
+</SiteLayout>

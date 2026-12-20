@@ -3,12 +3,32 @@
 
 :root {
   color-scheme: light dark;
-  --paper: #ffffff;
+  --paper: #fff;
   --ink: #2c2c2c;
   --accent: #087167;
+  --greeting: #b42532;
+  --word: var(--accent);
   --muted: color-mix(in srgb, var(--ink) 70%, var(--paper));
   --line: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --edge: color-mix(in srgb, var(--ink) 13%, var(--paper));
   --focus: var(--accent);
+  --underline: color-mix(in srgb, currentColor 58%, var(--paper));
+  --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  --size: 1.25rem;
+  --nav-size: 1.125rem;
+  --action-size: 1rem;
+  --note: 0.875rem;
+  --project-size: 0.9em;
+  --title-size: 1.875rem;
+  --article-size: 1.125rem;
+  --tools-size: 1rem;
+  --measure: 720px;
+  --gutter: 24px;
+  --target: 44px;
+  --page-top: 32px;
+  --rhythm: 48px;
+  --action-gap: 12px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,10 +36,73 @@
     --paper: #1c1917;
     --ink: #f5f5f4;
     --accent: #74decc;
+    --greeting: #ff7979;
+    --word: var(--greeting);
   }
 }
-
+@media (width >= 400px) {
+  :root {
+    --action-size: 1.125rem;
+    --action-gap: 20px;
+  }
+}
+@media (width >= 768px) {
+  :root {
+    --size: 1.875rem;
+    --nav-size: 1.25rem;
+    --action-size: 1.25rem;
+    --note: 1.0625rem;
+    --title-size: 2.25rem;
+    --article-size: 1.25rem;
+    --page-top: 64px;
+    --rhythm: 64px;
+  }
+}
+html {
+  background: var(--paper);
+  scroll-padding: 16px;
+}
 body {
   background-color: var(--paper);
   color: var(--ink);
+  font: 400 var(--size)/1.375 var(--sans);
+  letter-spacing: -0.033em;
+  overflow-wrap: anywhere;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+}
+.sheet {
+  max-width: var(--measure);
+  padding-block: max(var(--page-top), env(safe-area-inset-top))
+    calc(var(--rhythm) + env(safe-area-inset-bottom));
+}
+h1,
+p,
+li {
+  text-wrap: pretty;
+}
+strong {
+  font-weight: 600;
+}
+button {
+  cursor: pointer;
+}
+a {
+  text-decoration: underline 2px var(--underline);
+  text-underline-offset: 0.15em;
+}
+a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.skip {
+  background: var(--paper);
+  font-size: 1rem;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }

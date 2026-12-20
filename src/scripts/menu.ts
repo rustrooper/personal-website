@@ -1,0 +1,32 @@
+// https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/
+const button = document.querySelector<HTMLButtonElement>(
+  'button[aria-controls="menu"]',
+);
+if (button) {
+  const label = button.textContent.trim();
+  function setOpen(toggle: HTMLButtonElement, open: boolean) {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute(
+      "aria-label",
+      (open ? "Закрыть" : "Открыть") + " меню — " + label,
+    );
+  }
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    setOpen(button, open);
+    if (!open) button.focus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      button.getAttribute("aria-expanded") === "true"
+    ) {
+      setOpen(button, false);
+      button.focus();
+    }
+  });
+  matchMedia("(width >= 768px)").addEventListener("change", () =>
+    setOpen(button, false),
+  );
+  button.hidden = false;
+}
