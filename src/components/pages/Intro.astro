@@ -1,0 +1,45 @@
+---
+import Icon from "./Icon.astro";
+import type { Portfolio } from "../../lib/content/portfolio";
+type Props = Pick<Portfolio, "profile">;
+const { profile } = Astro.props;
+const { name, role, city, intro, closing } = profile;
+---
+
+<section id="intro">
+  <h1>
+    <span class="greeting">Привет</span>, Я{" "}
+    <strong>{name.split(" ")[0]}</strong>, {role} {/* prettier-ignore */}
+    <span class="place"><Icon name="city" />{city}.</span> {intro}{" "}
+    <strong>
+      {closing.prefix}{" "}
+      <span class="ending">{closing.words[0] + closing.ending}</span>
+    </strong>
+  </h1>
+  <div class="actions">
+    <a href={profile.telegram}>
+      <Icon name="telegram" />
+      Написать в Telegram
+    </a>
+    <a href={profile.resume}>Резюме</a>
+  </div>
+</section>
+<style>
+  .place,
+  .ending {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .greeting {
+    color: var(--greeting);
+  }
+  .ending {
+    color: var(--word);
+    min-width: min(100%, 5.9em);
+  }
+  @media (width >= 768px) {
+    h1 {
+      text-wrap: balance;
+    }
+  }
+</style>

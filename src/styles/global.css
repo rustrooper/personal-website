@@ -106,3 +106,33 @@ a:is(:hover, :focus-visible) {
   clip-path: inset(50%);
   pointer-events: none;
 }
+section + section {
+  margin-top: var(--rhythm);
+}
+h2,
+figcaption {
+  font-size: var(--note);
+  color: var(--muted);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+h2 {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-bottom: 24px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--action-gap);
+  margin-top: 16px;
+  font-size: var(--action-size);
+  letter-spacing: -0.02em;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: var(--target);
+}

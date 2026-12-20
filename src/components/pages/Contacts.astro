@@ -1,0 +1,19 @@
+---
+import type { Portfolio } from "../../lib/content/portfolio";
+type Props = Pick<Portfolio, "profile">;
+const { profile } = Astro.props;
+const {
+  contacts: { before, link, after },
+  telegram,
+} = profile;
+---
+
+<section id="contacts">
+  <h2>Контакты</h2>
+  {/* prettier-ignore */}
+  <p>{before} <a href={telegram}>{link}</a>{after}</p>
+  <div class="actions">
+    <a href={profile.github}>GitHub</a>
+    <a href={profile.resume}>Резюме</a>
+  </div>
+</section>

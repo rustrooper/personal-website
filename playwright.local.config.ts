@@ -4,6 +4,7 @@ import { LOCAL_SITE_URL } from "./src/lib/site-url.ts";
 
 export default defineConfig({
   ...releaseConfig,
+  metadata: { local: true },
   outputDir: "./reports/playwright-local-results",
   reporter: [
     ["list"],

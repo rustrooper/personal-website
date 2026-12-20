@@ -162,11 +162,12 @@
   - **Файлы** — `src/layouts/SiteLayout.astro`, `src/components/pages/Header.astro`, `src/scripts/menu.ts`, `src/styles/global.css`.
   - **Результат** — [Шаблон](../src/layouts/SiteLayout.astro) и [меню](../tests/e2e/menu.spec.ts) проверены в Chromium, включая касание, Tab, Escape, переход к содержимому без JS и axe. В Chrome при 375 px начало H1 с открытым меню на 212 px, как в A. Поведение сверено с [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/).
 
-- [ ] **4.2.2 · Собрать главную с единым списком «Проекты»**
+- [x] **4.2.2 · Собрать главную с единым списком «Проекты»**
   - **Требования** — P02–P03, P07, UI04, AX01. **Зависимости** — 4.2.1.
   - **Готовность** — В HTML один H1, вступление с двумя выделениями, Telegram, резюме, `#projects` и контакты. У каждой записи одна ссылка, анонс и стабильная цель `project-<slug>`.
   - **Проверка** — Сверить исходный HTML с выбранным текстом и порядком коллекции. Проверить длинное название и первый экран по UI04. Убедиться, что главная не запрашивает иллюстрации кейсов.
   - **Файлы** — `src/pages/index.astro`, `src/components/pages/Intro.astro`, `src/components/pages/ProjectList.astro`, `src/components/pages/Contacts.astro`, `tests/e2e/home.spec.ts`.
+  - **Результат** — [Главная](../src/pages/index.astro) и [проверки](../tests/e2e/home.spec.ts) сверены с A и локальными данными. Chrome при 375 / 768 / 1440 px показал начало H1 на 102 / 134 / 134 px и строку действий на 310,5 / 356,25 / 356,25 px. В Chromium проверены 13 ширин, порядок и текст HTML, отсутствие запросов за иллюстрациями и шрифтами. Макетные метрики и закрытые названия исключены.
 
 - [ ] **4.2.3 · Сгенерировать страницы кейсов**
   - **Требования** — P03–P04, P07, AX01, PF03. **Зависимости** — 4.2.2.

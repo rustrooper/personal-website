@@ -1,9 +1,14 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import Intro from "../components/pages/Intro.astro";
+import ProjectList from "../components/pages/ProjectList.astro";
+import Contacts from "../components/pages/Contacts.astro";
 import { getPortfolio } from "../lib/content/portfolio";
-const { profile } = await getPortfolio();
+const { profile, projects } = await getPortfolio();
 ---
 
-<SiteLayout profile={profile} page="home" title="Проверка среды">
-  <h1>Проверка среды</h1>
+<SiteLayout profile={profile} page="home" title={profile.seo.title}>
+  <Intro profile={profile} />
+  <ProjectList projects={projects} />
+  <Contacts profile={profile} />
 </SiteLayout>
