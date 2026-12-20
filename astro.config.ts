@@ -8,6 +8,10 @@ const localBuild = process.env.PORTFOLIO_BUILD_MODE === "local";
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: LOCAL_SITE_URL,
+  publicDir:
+    process.env.PORTFOLIO_BUILD_MODE === "release"
+      ? "./public"
+      : "./tests/fixtures/public",
   output: "static",
   outDir: localBuild ? "./dist-local" : "./dist",
   trailingSlash: "always",

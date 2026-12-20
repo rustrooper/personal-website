@@ -29,7 +29,7 @@ export function requireReleaseSiteUrl(value: string | undefined): string {
   return url.href;
 }
 
-function isReleaseHostname(hostname: string): boolean {
+export function isReleaseHostname(hostname: string): boolean {
   const labels = hostname.split(".");
   const domainLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 

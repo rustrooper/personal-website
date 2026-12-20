@@ -139,11 +139,12 @@
   - **Файлы** — `src/content.config.ts`, `src/lib/content/schema.ts`, `tests/fixtures/portfolio.ts`, `tests/unit/schema.test.ts`.
   - **Результат** — обе [коллекции](../src/content.config.ts) синхронизированы. [Проверены](../tests/unit/schema.test.ts) обязательные поля, статус по умолчанию, ограничения Markdown и сохранение исходного текста. Локальный набор находится в `tests/fixtures/`. [Astro](https://docs.astro.build/en/reference/content-loader-reference/#retainbody) · [Zod](https://zod.dev/api#zstrictobject).
 
-- [ ] **4.1.2 · Реализовать единый отбор проектов и адресов**
+- [x] **4.1.2 · Реализовать единый отбор проектов и адресов**
   - **Требования** — C01–C04. **Зависимости** — 4.1.1.
   - **Готовность** — `getPortfolio()` возвращает один одобренный профиль и публичные проекты по `order`. URL выводится из `slug`. Служебные признаки исключены из выдачи.
   - **Проверка** — В Vitest переставить две записи, добавить черновик, повторить `slug` и `order`, передать неверную ссылку и несуществующий локальный файл. Проверить все ветви отказа.
   - **Файлы** — `src/lib/content/portfolio.ts`, `src/lib/content/urls.ts`, `tests/unit/portfolio.test.ts`, `tests/unit/urls.test.ts`.
+  - **Результат** — [getPortfolio()](../src/lib/content/portfolio.ts) выдаёт профиль и отсортированные проекты без полей допуска и порядка. Проверены [отбор](../tests/unit/portfolio.test.ts), [адреса и файлы](../tests/unit/urls.test.ts), локальное превью резюме открыто в Chrome. [API коллекций](https://docs.astro.build/en/reference/modules/astro-content/#getcollection).
 
 - [ ] **4.1.3 · Заблокировать неполный выпуск и утечку черновиков**
   - **Требования** — C03–C05, REL01. **Зависимости** — 4.1.2.

@@ -20,6 +20,6 @@ resume: /preview.html#resume
 seo:
   title: Даниил С. — Senior Frontend Engineer
   description: Разрабатываю интерфейсы для работы с каталогами, заявками и расписанием. Три проекта, мой вклад, результаты и контакты.
-  image: /route.svg
+  image: /projects/route.svg
   imageAlt: Пример схемы редактирования маршрута поездки
 ---
