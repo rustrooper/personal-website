@@ -2,8 +2,11 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { LOCAL_SITE_URL, requireReleaseSiteUrl } from "./src/lib/site-url.ts";
+import { readPublication } from "./src/lib/content/publication.ts";
+import { checkOutput } from "./scripts/check-output.ts";
 
 const localBuild = process.env.PORTFOLIO_BUILD_MODE === "local";
+let release: ReturnType<typeof readPublication> | undefined;
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -36,10 +39,14 @@ export default defineConfig({
           }
 
           updateConfig({ site: requireReleaseSiteUrl(process.env.SITE_URL) });
-          // Task 4.1.3 will replace this guard with publication validation.
-          throw new Error(
-            "Release content is not ready. Complete task 4.1.3 before building dist/.",
-          );
+          if (
+            process.env.PORTFOLIO_BUILD_MODE !== "release" ||
+            config.outDir.href !== new URL("dist/", config.root).href
+          )
+            throw new Error(
+              "Use pnpm run build to prepare the release in dist/.",
+            );
+          release = readPublication();
         },
       },
     },
@@ -49,6 +56,15 @@ export default defineConfig({
         return pathname === "/" || pathname.startsWith("/projects/");
       },
     }),
+    {
+      name: "portfolio-output",
+      // https://docs.astro.build/en/reference/integrations-reference/#astrobuilddone
+      hooks: {
+        "astro:build:done": ({ dir }) => {
+          if (release) checkOutput(dir, release.portfolio);
+        },
+      },
+    },
   ],
   // https://tailwindcss.com/docs/installation/framework-guides/astro
   vite: {

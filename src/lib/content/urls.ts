@@ -12,6 +12,7 @@ export function checkResource(
   field: string,
   mode: Mode,
   kind: "image" | "resume" | "link",
+  projectRoot = ".",
 ) {
   const url = URL.parse(value);
   if (
@@ -50,7 +51,11 @@ export function checkResource(
       ? "assets"
       : "src/assets"
     : "public";
-  if (!statSync(root + directory + path, { throwIfNoEntry: false })?.isFile()) {
+  if (
+    !statSync(projectRoot + "/" + root + directory + path, {
+      throwIfNoEntry: false,
+    })?.isFile()
+  ) {
     throw new Error(field + ": add the referenced file or correct the path.");
   }
 }

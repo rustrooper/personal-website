@@ -12,6 +12,7 @@ export function selectPortfolio(
   profiles: Entry<Profile>[],
   projects: Entry<Project>[],
   mode: Mode,
+  root = ".",
 ) {
   const approved = profiles.filter(
     (entry) => entry.data.status === "published",
@@ -25,10 +26,11 @@ export function selectPortfolio(
       "profile." + key,
       mode,
       key === "resume" ? "resume" : "link",
+      root,
     );
   }
   if (profile.seo.image)
-    checkResource(profile.seo.image, "profile.seo.image", mode, "image");
+    checkResource(profile.seo.image, "profile.seo.image", mode, "image", root);
 
   const slugs = new Set<string>();
   const orders = new Set<number>();
@@ -56,15 +58,28 @@ export function selectPortfolio(
             ".body: provide Markdown paragraphs without HTML, embedded URLs or file paths.",
         );
       if (project.productUrl)
-        checkResource(project.productUrl, id + ".productUrl", mode, "link");
+        checkResource(
+          project.productUrl,
+          id + ".productUrl",
+          mode,
+          "link",
+          root,
+        );
       if (project.seo.image)
-        checkResource(project.seo.image, id + ".seo.image", mode, "image");
+        checkResource(
+          project.seo.image,
+          id + ".seo.image",
+          mode,
+          "image",
+          root,
+        );
       project.images?.forEach((image, index) =>
         checkResource(
           image.src,
           id + ".images." + index + ".src",
           mode,
           "image",
+          root,
         ),
       );
       return {

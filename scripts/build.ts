@@ -6,6 +6,9 @@ if (mode !== "local" && mode !== "release") {
   throw new Error("Build mode must be local or release.");
 }
 
+// Validate file conventions before Astro reads the release collections.
+if (mode === "release") await import("./lint-content.ts");
+
 // Invoke the documented Astro CLI via the package manager on Windows and POSIX.
 const result = spawnSync("pnpm exec astro build", {
   shell: true,

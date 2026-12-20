@@ -146,11 +146,12 @@
   - **Файлы** — `src/lib/content/portfolio.ts`, `src/lib/content/urls.ts`, `tests/unit/portfolio.test.ts`, `tests/unit/urls.test.ts`.
   - **Результат** — [getPortfolio()](../src/lib/content/portfolio.ts) выдаёт профиль и отсортированные проекты без полей допуска и порядка. Проверены [отбор](../tests/unit/portfolio.test.ts), [адреса и файлы](../tests/unit/urls.test.ts), локальное превью резюме открыто в Chrome. [API коллекций](https://docs.astro.build/en/reference/modules/astro-content/#getcollection).
 
-- [ ] **4.1.3 · Заблокировать неполный выпуск и утечку черновиков**
+- [x] **4.1.3 · Заблокировать неполный выпуск и утечку черновиков**
   - **Требования** — C03–C05, REL01. **Зависимости** — 4.1.2.
   - **Готовность** — Релиз останавливается при нарушении правил публикации. Ошибка называет запись, поле и способ исправления без раскрытия личных данных.
   - **Проверка** — По очереди удалить из тестового набора профиль, обязательную ссылку, файл иллюстрации и перевести третий проект в черновики. На допустимом наборе с дополнительным черновиком искать его уникальную строку в файлах и путях вывода.
   - **Файлы** — `scripts/build.ts`, `scripts/check-output.ts`, `tests/unit/publication.test.ts`, `tests/fixtures/portfolio.ts`.
+  - **Результат** — [проверка допуска](../src/lib/content/publication.ts) и [контроль состава](../scripts/check-output.ts) проверены на временном наборе с черновиком. [Тесты](../tests/unit/publication.test.ts) подтверждают отказы при отсутствии профиля, ссылки, иллюстрации и третьего кейса. В локальной сборке маркер черновика отсутствует, его адрес вернул 404. Публичный профиль ожидает Б4. [Хуки Astro](https://docs.astro.build/en/reference/integrations-reference/#astrobuilddone).
 
 ### 4.2. [Страницы](../spec/SPEC-pages.md)
 
