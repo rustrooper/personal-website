@@ -45,7 +45,7 @@
 
 | Решение | Назначение и обоснование |
 | --- | --- |
-| [Node.js 24 LTS](https://nodejs.org/en/about/previous-releases) и [pnpm 10](https://pnpm.io/10.x/installation) | Одна среда сборки для локальной работы и CI. Для репозитория подготовлена локальная среда Node.js 24.24.0 и pnpm 10.34.10. Обнаруженный системный Node.js 22.13.1 ниже [минимума Astro](https://docs.astro.build/en/install-and-setup/) |
+| [Node.js 24 LTS](https://nodejs.org/en/about/previous-releases) и [pnpm 10](https://pnpm.io/10.x/installation) | Одна среда сборки для локальной работы и CI. На компьютере автора используются глобально установленные Node.js 24.24.0 и pnpm 10.34.10. Версии закреплены в `.node-version` и `package.json` |
 | [Astro 7.5.2](https://registry.npmjs.org/astro/7.5.2) и [TypeScript в строгом режиме](https://docs.astro.build/en/guides/typescript/) | Статическая генерация и типизированные контракты для страниц, данных и браузерных модулей. TypeScript 6.0.3 соответствует диапазону совместимости [@astrojs/check 0.9.12](https://registry.npmjs.org/@astrojs/check/0.9.12) |
 | [Content Collections, Markdown и Zod 4 через Astro](https://docs.astro.build/en/guides/content-collections/) | Одна запись на проект, проверка полей при сборке, общий источник для двух представлений |
 | [Tailwind CSS 4 и @tailwindcss/vite 4](https://tailwindcss.com/docs/installation/framework-guides/astro) | Видимые в разметке правила сетки, отступов, типографики и состояний. CSS-переменные задают цвета. Сложные эффекты и системные предпочтения описываются в CSS |
@@ -161,7 +161,7 @@ dist/                      единственный каталог релизн�
 | --- | --- |
 | Сверить среду | `node --version` и `pnpm --version` |
 | Воспроизвести зависимости при наличии lock-файла | `pnpm install --frozen-lockfile` |
-| Запустить локально | `pnpm exec astro dev --host 127.0.0.1 --port 4321` |
+| Запустить локально | `pnpm dev` (Astro на `127.0.0.1:4321`) |
 | Проверить шаблоны и типы | `pnpm exec astro check --minimumFailingSeverity error` |
 | Форматировать код | `pnpm run format` применяет Prettier к исходникам, тестам, скриптам и конфигурациям |
 | Проверить стиль и правила проекта | `pnpm run lint` проверяет форматирование и соглашения об именах и кодировке файлов контента |

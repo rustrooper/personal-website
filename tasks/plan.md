@@ -21,6 +21,27 @@
 
 После этапа 4 ветви 5а–5в можно вести независимо. При последовательной работе предлагается начать с палитр, затем проверить чтение Markdown в обеих схемах и добавить движение поверх готовой навигации. Проверять каждый результат сразу после изменения. Этап 6 предназначен для сценариев, которые затрагивают несколько модулей.
 
+### Навыки по этапам
+
+При запросе выполнить этап использовать указанные в таблице навыки, даже если пользователь назвал только номер этапа. Применять каждый навык в относящихся к нему задачах из [чек-листа](todo.md). Порядок чтения инструкций и выбор дополнительных навыков определены в [AGENTS.md](../AGENTS.md#как-выбирать-навыки). Явные указания автора имеют приоритет.
+
+| Этап | Навыки | Когда применять |
+| --- | --- | --- |
+| 1. Прототип | `idea-refine`, `prototype`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering` | Сравнить направления, проверить композицию, адаптивность и интерактивные состояния на стенде |
+| 2. Утверждение дизайна | `prototype`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering` | Учесть правки автора, сверить состояния, замеры, контраст и доступность, зафиксировать выбранный вариант |
+| Материалы и хостинг · Б1–Б6 | `interview-me`, `source-driven-development` | Уточнить факты, разрешения и ссылки у автора. Проверить возможности выбранного хостинга по официальной документации |
+| 3. Основа приложения | `source-driven-development`, `incremental-implementation`, `browser-testing-with-devtools` | Сверить версии и API, настроить и проверить инструменты, запустить сборку в браузере |
+| 4.1. Контент | `source-driven-development`, `incremental-implementation`, `browser-testing-with-devtools` | Проверить API коллекций, реализовать схемы, отбор и условия публикации, проверить локальный результат в браузере |
+| 4.2. Страницы | `source-driven-development`, `incremental-implementation`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering` | Реализовать шаблон, маршруты и навигацию, сверять адаптивность, скриншоты, фокус и доступность |
+| 5а. Палитры | `source-driven-development`, `incremental-implementation`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering` | Реализовать токены, выбор, хранение и движение. Проверять все 16 сочетаний, контраст, фокус и уменьшенное движение |
+| 5б. Agent Mode | `source-driven-development`, `incremental-implementation`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering` | Проверить API Markdown, Clipboard и скачивания, реализовать представление, проверить совпадение данных, возврат, доступные статусы и резервное поведение |
+| 5в. Движение | `source-driven-development`, `incremental-implementation`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering`, `performance-optimization` | Проверить API движения и Lenis, последовательно подключить эффекты, сверить восстановление позиции, уменьшенное движение и нагрузку |
+| 6. Совместная проверка | `browser-testing-with-devtools`, `accessibility-engineering`, `performance-optimization`, `code-review-and-quality`, `incremental-implementation` | Пройти сквозные сценарии, провести ручной и автоматический аудит, измерить нагрузку, проверить изменения и исправить выявленные дефекты |
+| 7. Приёмка релиза | `incremental-implementation`, `browser-testing-with-devtools`, `accessibility-engineering`, `performance-optimization`, `code-review-and-quality` | Перенести утверждённые данные, проверить состав релиза, повторить браузерную и ручную приёмку, измерить производительность и составить отчёт о соответствии ТЗ |
+| 8. Публикация | `source-driven-development`, `browser-testing-with-devtools`, `performance-optimization` | Сверить правила хостинга, проверить публичные адреса, заголовки и доступность ресурсов, оценить полевые показатели при наличии данных |
+
+Для изменения согласованных требований применять `spec-driven-development`, для упрощения уже работающего кода — `code-simplification` по [правилам выбора навыков](../AGENTS.md#как-выбирать-навыки).
+
 ### Материалы и хостинг
 
 Вопросы из [редакторского раздела](../docs/content.md#что-нужно-подтвердить-перед-публикацией) можно решать параллельно с этапами 1–6. Для проверки компоновки нужны тексты сопоставимой длины. Для проверки публикации нужны подтверждённые данные.
