@@ -176,11 +176,12 @@
   - **Файлы** — `src/pages/projects/[slug].astro`, `src/components/pages/CaseImages.astro`, `tests/e2e/projects.spec.ts`.
   - **Результат** — [Маршруты](../src/pages/projects/%5Bslug%5D.astro) созданы через [getStaticPaths](https://docs.astro.build/en/guides/routing/) с [локальными иллюстрациями](https://docs.astro.build/en/recipes/dynamically-importing-images/). [Тест трёх кейсов](../tests/e2e/projects.spec.ts) без JS прошёл. В Chrome заголовок портала занимает 66 / 39,6 px при 375 / 1440 px, схема начинается на 333 / 286,6 px. Результат вынесен в отдельный абзац согласно C02.
 
-- [ ] **4.2.4 · Вернуть читателя к выбранному проекту**
+- [x] **4.2.4 · Вернуть читателя к выбранному проекту**
   - **Требования** — P05, AX02, QA02. **Зависимости** — 4.2.3.
   - **Готовность** — «Назад» восстанавливает позицию с отклонением до 8 CSS px при неизменном окне. «К проектам» возвращает к ссылке или к `/#projects` при прямом входе.
   - **Проверка** — Открыть второй и последний кейсы с клавиатуры, в новой вкладке и по прямой ссылке. Сравнить фокус и координаты после обоих способов возврата, обновления, изменения ширины и отключения JS.
   - **Файлы** — `src/scripts/return-to-project.ts`, `src/pages/index.astro`, `src/pages/projects/[slug].astro`, `tests/e2e/return.spec.ts`.
+  - **Результат** — [Возврат](../src/scripts/return-to-project.ts) хранит положение в [записи истории вкладки](https://developer.mozilla.org/en-US/docs/Web/API/Navigation/updateCurrentEntry). [Проверены](../tests/e2e/return.spec.ts) клавиатура, допуск 8 px, возврат после перезагрузки, смена ширины, прямой вход и новая вкладка в Chromium, Firefox и WebKit. В Chrome для портала до и после перехода верх ссылки на 719,625 px. Без JS доступен `/#projects`.
 
 - [ ] **4.2.5 · Подготовить страницу ошибки и индексацию**
   - **Требования** — P06, SEO01–SEO02. **Зависимости** — 4.2.3.
