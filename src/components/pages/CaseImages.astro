@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets";
+import { portfolioImage } from "../../lib/content/images";
+import type { Project } from "../../lib/content/schema";
+type Props = Pick<Project, "images">;
+const { images } = Astro.props;
+---
+
+{images?.map(async ({ src, alt, caption }) => (
+  <figure>
+    <Image
+      src={await portfolioImage(src)}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+    />
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+))}
+<style>
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+  figcaption {
+    margin-top: 12px;
+  }
+</style>

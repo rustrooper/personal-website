@@ -1,0 +1,87 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import CaseImages from "../../components/pages/CaseImages.astro";
+import Icon from "../../components/pages/Icon.astro";
+import { getPortfolio } from "../../lib/content/portfolio";
+import type { InferGetStaticPropsType } from "astro";
+
+// https://docs.astro.build/en/guides/routing/#static-ssg-mode
+export async function getStaticPaths() {
+  const { profile, projects } = await getPortfolio();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { profile, project },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { profile, project } = Astro.props;
+// Only Astro-rendered Markdown from the collection may reach set:html.
+// https://docs.astro.build/en/reference/directives-reference/#sethtml
+const html = project.html?.trim();
+if (
+  !html?.startsWith("<p>") ||
+  /<(?!\/?(?:p|em|strong|del|code|br)>)/.test(html)
+)
+  throw new Error(
+    project.slug +
+      ".body: use Markdown paragraphs with inline emphasis or code.",
+  );
+const split = html.indexOf("</p>") + 4;
+---
+
+<SiteLayout profile={profile} page="case" title={project.seo.title}>
+  <article>
+    <h1 data-title={project.slug}>{project.title}</h1>
+    <Fragment set:html={html.slice(0, split)} />
+    <CaseImages images={project.images} />
+    <Fragment set:html={html.slice(split)} />
+    <p>{project.result}</p>
+    {project.productUrl && (
+      <p>
+        <a href={project.productUrl}>Открыть продукт</a>
+      </p>
+    )}
+    <h2>Технологии</h2>
+    <p class="tools">{project.technologies.join(", ")}</p>
+    <div class="actions">
+      <a class="back" data-return href="/#projects">
+        <Icon name="arrow" />К проектам
+      </a>
+      <a href={profile.telegram}>Написать в Telegram</a>
+      <a href={profile.resume}>Резюме</a>
+    </div>
+  </article>
+</SiteLayout>
+<style>
+  article {
+    font-size: var(--article-size);
+    line-height: 1.625;
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    font-size: var(--title-size);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    width: fit-content;
+    max-width: 100%;
+  }
+  article > :global(* + *) {
+    margin-top: 24px;
+  }
+  h2 {
+    margin-bottom: 0;
+  }
+  .tools {
+    font: var(--tools-size)/1.5 var(--mono);
+    letter-spacing: 0;
+  }
+  .back {
+    --arrow-width: 0.9em;
+  }
+  .back :global(svg) {
+    transform: rotate(180deg);
+  }
+</style>
