@@ -116,9 +116,9 @@
   - **Требования** — C03, C05. **Зависимости** — 3.3.
   - **Готовность** — Prettier проверяет шаблоны Astro и TypeScript. В `lint` включена проверка соглашений о контенте. Vitest различает допустимый и тестовый адрес релиза.
   - **Проверка** — Выполнить `pnpm run lint` и `pnpm exec vitest run`. Убедиться, что проверка обнаруживает специально внесённую ошибку, затем вернуть корректный пример.
-  - **Файлы** — `package.json`, `prettier.config.mjs`, `scripts/lint-content.ts`, `vitest.config.ts`, `tests/unit/site-url.test.ts`.
-  - **Результат 20.12.2026** — `pnpm run lint` прошёл, Vitest выполнил 20 успешных тестов `SITE_URL`. Временный файл `Invalid-Name.md` вызвал ожидаемый отказ проверки соглашений о контенте. После удаления файла линтинг снова прошёл. Валидация полей Markdown будет добавлена в 4.1.
-  - **Источники** — [Prettier для Astro](https://docs.astro.build/en/editor-setup/#prettier), [Vitest в Astro](https://docs.astro.build/en/guides/testing/#vitest), [WHATWG URL API в Node.js](https://nodejs.org/api/url.html#urlparseinput-base).
+  - **Файлы** — `package.json`, `prettier.config.mjs`, `.gitattributes`, `scripts/lint-content.ts`, `vitest.config.ts`, `tests/unit/site-url.test.ts`.
+  - **Результат 20.12.2026** — `pnpm run lint` прошёл, Vitest выполнил 20 успешных тестов `SITE_URL`. Временный файл `Invalid-Name.md` вызвал ожидаемый отказ проверки соглашений о контенте. После удаления файла линтинг снова прошёл. Девять файлов приложения и настроек извлечены из индекса при `core.autocrlf=true` и сохранили окончания строк LF. Валидация полей Markdown будет добавлена в 4.1.
+  - **Источники** — [Prettier для Astro](https://docs.astro.build/en/editor-setup/#prettier), [окончания строк Prettier](https://prettier.io/docs/options#end-of-line), [атрибуты Git](https://git-scm.com/docs/gitattributes#_eol), [Vitest в Astro](https://docs.astro.build/en/guides/testing/#vitest), [WHATWG URL API в Node.js](https://nodejs.org/api/url.html#urlparseinput-base).
 
 - [x] **3.5 · Настроить браузерные проверки**
   - **Требования** — QA01–QA02, AX01. **Зависимости** — 3.4.

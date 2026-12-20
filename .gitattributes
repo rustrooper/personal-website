@@ -1,0 +1,11 @@
+# Keep Prettier's line endings on every platform.
+*.astro text eol=lf
+*.ts text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+/package.json text eol=lf
+/tsconfig.json text eol=lf
+/pnpm-lock.yaml text eol=lf
+/.node-version text eol=lf
+/src/**/*.md text eol=lf
+/tests/**/*.md text eol=lf
