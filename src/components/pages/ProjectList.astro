@@ -10,7 +10,13 @@ const { projects } = Astro.props;
   <ul role="list">
     {projects.map(({ slug, title, summary, href }) => (
       <li>
-        <a class="work" id={"project-" + slug} data-project={slug} href={href}>
+        <a
+          class="work"
+          id={"project-" + slug}
+          data-project={slug}
+          href={href}
+          tabindex="0"
+        >
           <Icon name="project" slug={slug} />
           <span data-title={slug}>{title}</span>
           <Icon name="arrow" />
@@ -50,5 +56,6 @@ const { projects } = Astro.props;
     background: var(--ink);
     border-color: var(--ink);
     --arrow: currentColor;
+    --arrow-shift: 2px;
   }
 </style>

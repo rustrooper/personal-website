@@ -11,9 +11,13 @@ const {
 <section id="contacts">
   <h2>Контакты</h2>
   {/* prettier-ignore */}
-  <p>{before} <a href={telegram}>{link}</a>{after}</p>
+  <p>{before} <a href={telegram} tabindex="0">{link}</a>{after}</p>
   <div class="actions">
-    <a href={profile.github}>GitHub</a>
-    <a href={profile.resume}>Резюме</a>
+    <a href={profile.github} tabindex="0">
+      GitHub
+    </a>
+    <a href={profile.resume} tabindex="0">
+      Резюме
+    </a>
   </div>
 </section>

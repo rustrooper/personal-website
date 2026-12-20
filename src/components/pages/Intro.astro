@@ -17,11 +17,13 @@ const { name, role, city, intro, closing } = profile;
     </strong>
   </h1>
   <div class="actions">
-    <a href={profile.telegram}>
+    <a href={profile.telegram} tabindex="0">
       <Icon name="telegram" />
       Написать в Telegram
     </a>
-    <a href={profile.resume}>Резюме</a>
+    <a href={profile.resume} tabindex="0">
+      Резюме
+    </a>
   </div>
 </section>
 <style>
@@ -35,6 +37,7 @@ const { name, role, city, intro, closing } = profile;
   }
   .ending {
     color: var(--word);
+    /* Variant A reserves 118px at the mobile 20px type size. */
     min-width: min(100%, 5.9em);
   }
   @media (width >= 768px) {

@@ -26,6 +26,7 @@
   --measure: 720px;
   --gutter: 24px;
   --target: 44px;
+  --dock: 68px;
   --page-top: 32px;
   --rhythm: 48px;
   --action-gap: 12px;
@@ -58,6 +59,11 @@
     --rhythm: 64px;
   }
 }
+@media (width >= 1160px) {
+  :root {
+    --dock: 0px;
+  }
+}
 html {
   background: var(--paper);
   scroll-padding: 16px;
@@ -74,7 +80,7 @@ body {
 .sheet {
   max-width: var(--measure);
   padding-block: max(var(--page-top), env(safe-area-inset-top))
-    calc(var(--rhythm) + env(safe-area-inset-bottom));
+    calc(var(--rhythm) + var(--dock) + env(safe-area-inset-bottom));
 }
 h1,
 p,

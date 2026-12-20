@@ -9,3 +9,5 @@
 /.node-version text eol=lf
 /src/**/*.md text eol=lf
 /tests/**/*.md text eol=lf
+/tests/fixtures/public/*.html text eol=lf
+/tests/fixtures/assets/**/*.svg text eol=lf

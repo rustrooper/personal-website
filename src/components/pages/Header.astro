@@ -5,12 +5,13 @@ interface Props {
   page: "home" | "case" | "error";
 }
 const { profile, page } = Astro.props;
-const label = { home: "Главная", case: "Проекты", error: "Меню" }[page];
+const label = { home: "Главная", case: "Проекты", error: "404" }[page];
 ---
 
 <header class="grid items-center mb-10 gap-x-4 md:gap-x-5">
   <a
     class="stamp grid place-items-center"
+    tabindex="0"
     href="/"
     aria-label={profile.initials + " — " + profile.name + ", на главную"}
   >
@@ -27,11 +28,17 @@ const label = { home: "Главная", case: "Проекты", error: "Меню
       {label}
     </button>
     <div id="menu">
-      <a href="/" aria-current={page === "home" ? "page" : undefined}>
+      <a
+        href="/"
+        tabindex="0"
+        aria-current={page === "home" ? "page" : undefined}
+      >
         Главная
       </a>
       <span aria-hidden="true">/</span>
-      <a href={profile.resume}>Резюме</a>
+      <a href={profile.resume} tabindex="0">
+        Резюме
+      </a>
     </div>
   </nav>
   <slot name="palette" />
@@ -63,6 +70,10 @@ const label = { home: "Главная", case: "Проекты", error: "Меню
     letter-spacing: -0.08em;
     transform: rotate(-3deg);
     box-shadow: 0 3px currentColor;
+  }
+  .stamp:active span {
+    transform: translateY(3px) rotate(-3deg);
+    box-shadow: none;
   }
   nav {
     display: contents;

@@ -43,7 +43,13 @@ test("direct case URLs include the complete approved story without scripts", asy
       await expect(img).toHaveAttribute("loading", "lazy");
       await expect(img).toHaveAttribute("width", "1080");
       await expect(img).toHaveAttribute("height", "480");
-      await expect(img).toHaveJSProperty("naturalWidth", 1080);
+      expect(
+        await img.evaluate((el: HTMLImageElement) => [
+          el.complete,
+          el.naturalWidth,
+          el.naturalHeight,
+        ]),
+      ).toEqual([true, 1080, 480]);
       if (image.caption)
         await expect(article.locator("figcaption")).toHaveText(image.caption);
     }

@@ -46,17 +46,23 @@ const split = html.indexOf("</p>") + 4;
     <p>{project.result}</p>
     {project.productUrl && (
       <p>
-        <a href={project.productUrl}>Открыть продукт</a>
+        <a href={project.productUrl} tabindex="0">
+          Открыть продукт
+        </a>
       </p>
     )}
     <h2>Технологии</h2>
     <p class="tools">{project.technologies.join(", ")}</p>
     <div class="actions">
-      <a class="back" data-return href="/#projects">
+      <a class="back" data-return href="/#projects" tabindex="0">
         <Icon name="arrow" />К проектам
       </a>
-      <a href={profile.telegram}>Написать в Telegram</a>
-      <a href={profile.resume}>Резюме</a>
+      <a href={profile.telegram} tabindex="0">
+        Написать в Telegram
+      </a>
+      <a href={profile.resume} tabindex="0">
+        Резюме
+      </a>
     </div>
   </article>
 </SiteLayout>
@@ -79,6 +85,9 @@ const split = html.indexOf("</p>") + 4;
   }
   .back {
     --arrow-width: 0.9em;
+  }
+  .back:is(:hover, :focus-visible) {
+    --arrow-shift: -3px;
   }
   .back :global(svg) {
     transform: rotate(180deg);

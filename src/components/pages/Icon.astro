@@ -92,6 +92,7 @@ const { name, slug } = Astro.props;
   .arrow {
     width: var(--arrow-width, 0.75em);
     color: var(--arrow, currentColor);
+    translate: var(--arrow-shift, 0);
   }
   .project:empty {
     display: none;

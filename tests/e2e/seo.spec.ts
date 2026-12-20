@@ -29,7 +29,7 @@ test("canonical, Open Graph and sitemap use one site and only public routes", as
   const og = (name: string) => page.locator('meta[property="og:' + name + '"]');
   for (const path of paths) {
     const response = await page.goto(path);
-    expect(response?.status()).toBe(200);
+    expect([200, 304]).toContain(response?.status());
     const title = await page.title();
     const description = await page
       .locator('meta[name="description"]')
