@@ -7,7 +7,7 @@ import { getPortfolio } from "../lib/content/portfolio";
 const { profile, projects } = await getPortfolio();
 ---
 
-<SiteLayout profile={profile} page="home" title={profile.seo.title}>
+<SiteLayout profile={profile} page="home" seo={profile.seo}>
   <Intro profile={profile} />
   <ProjectList projects={projects} />
   <Contacts profile={profile} />

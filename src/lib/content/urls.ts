@@ -2,6 +2,8 @@ import { statSync } from "node:fs";
 import { isReleaseHostname } from "../site-url.ts";
 
 export type Mode = "local" | "release";
+export const projectImagePath =
+  /^\/projects\/[a-z0-9-]+\.(png|jpe?g|webp|avif|svg)$/i;
 
 export function projectUrl(slug: string) {
   return "/projects/" + slug + "/";
@@ -30,9 +32,7 @@ export function checkResource(
     mode === "local" &&
     kind !== "image" &&
     /^\/preview\.html#(telegram|github|calendar|resume)$/.test(value);
-  const image =
-    kind === "image" &&
-    /^\/projects\/[a-z0-9-]+\.(png|jpe?g|webp|avif|svg)$/i.test(value);
+  const image = kind === "image" && projectImagePath.test(value);
   const pdf = kind === "resume" && /^\/(?:[\w-]+\/)*[\w-]+\.pdf$/i.test(value);
   if (!(example || image || pdf)) {
     throw new Error(

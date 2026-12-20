@@ -30,11 +30,18 @@ if (
 const split = html.indexOf("</p>") + 4;
 ---
 
-<SiteLayout profile={profile} page="case" title={project.seo.title}>
+<SiteLayout
+  profile={profile}
+  page="case"
+  seo={project.seo}
+  cover={project.cover}
+>
   <article>
-    <h1 data-title={project.slug}>{project.title}</h1>
+    <h1 class="page-title" data-title={project.slug}>
+      {project.title}
+    </h1>
     <Fragment set:html={html.slice(0, split)} />
-    <CaseImages images={project.images} />
+    <CaseImages images={project.images} illustrations={project.illustrations} />
     <Fragment set:html={html.slice(split)} />
     <p>{project.result}</p>
     {project.productUrl && (
@@ -59,15 +66,6 @@ const split = html.indexOf("</p>") + 4;
     font-size: var(--article-size);
     line-height: 1.625;
     letter-spacing: -0.015em;
-  }
-  h1 {
-    font-size: var(--title-size);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-    width: fit-content;
-    max-width: 100%;
   }
   article > :global(* + *) {
     margin-top: 24px;

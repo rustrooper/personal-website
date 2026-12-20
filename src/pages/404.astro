@@ -1,0 +1,12 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getPortfolio } from "../lib/content/portfolio";
+const { profile } = await getPortfolio();
+---
+
+<SiteLayout profile={profile} page="error">
+  <h1 class="page-title">Страница не найдена.</h1>
+  <div class="actions">
+    <a href="/#projects">К проектам</a>
+  </div>
+</SiteLayout>

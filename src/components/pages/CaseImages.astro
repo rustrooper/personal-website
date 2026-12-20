@@ -1,15 +1,14 @@
 ---
 import { Image } from "astro:assets";
-import { portfolioImage } from "../../lib/content/images";
-import type { Project } from "../../lib/content/schema";
-type Props = Pick<Project, "images">;
-const { images } = Astro.props;
+import type { Portfolio } from "../../lib/content/portfolio";
+type Props = Pick<Portfolio["projects"][number], "images" | "illustrations">;
+const { images, illustrations = [] } = Astro.props;
 ---
 
-{images?.map(async ({ src, alt, caption }) => (
+{images?.map(({ alt, caption }, index) => (
   <figure>
     <Image
-      src={await portfolioImage(src)}
+      src={illustrations[index]}
       alt={alt}
       loading="lazy"
       decoding="async"

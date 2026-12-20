@@ -1,5 +1,6 @@
 ---
 import Header from "../components/pages/Header.astro";
+import SocialMeta from "../components/pages/SocialMeta.astro";
 import type { Portfolio } from "../lib/content/portfolio";
 import "../styles/global.css";
 
@@ -7,9 +8,11 @@ import "../styles/global.css";
 interface Props {
   profile: Portfolio["profile"];
   page: "home" | "case" | "error";
-  title: string;
+  seo?: Portfolio["profile"]["seo"];
+  cover?: Portfolio["profile"]["cover"];
 }
-const { profile, page, title } = Astro.props;
+const { profile, page, seo, cover } = Astro.props;
+const title = seo?.title ?? "Страница не найдена — " + profile.name;
 ---
 
 <!doctype html>
@@ -24,8 +27,18 @@ const { profile, page, title } = Astro.props;
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232c2c2c'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='Arial' font-weight='700' font-size='17'%3EДС%3C/text%3E%3C/svg%3E"
     />
-    <meta name="robots" content="noindex" />
+    {(!seo || process.env.PORTFOLIO_BUILD_MODE !== "release") && (
+      <meta name="robots" content="noindex" />
+    )}
     <title>{title}</title>
+    {seo && (
+      <SocialMeta
+        seo={seo}
+        src={cover ?? profile.cover}
+        imageAlt={seo.imageAlt ?? profile.seo.imageAlt}
+        article={page === "case"}
+      />
+    )}
   </head>
   <body>
     <a class="skip fixed top-2 left-4 z-10 px-3 py-2" href="#content">

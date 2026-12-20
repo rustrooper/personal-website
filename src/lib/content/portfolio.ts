@@ -1,9 +1,10 @@
+import type { ImageMetadata } from "astro";
 import { bodySchema, type Profile, type Project } from "./schema.ts";
 import { checkResource, projectUrl, type Mode } from "./urls.ts";
 
 type Entry<T> = {
   id: string;
-  data: T;
+  data: T & { cover?: ImageMetadata; illustrations?: ImageMetadata[] };
   body?: string;
   rendered?: { html: string };
 };

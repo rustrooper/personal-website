@@ -78,7 +78,11 @@ it("restricts release inputs to approved files", () => {
     write("dist/" + name);
   for (const project of result.portfolio.projects)
     write("dist" + project.href + "index.html", project.body);
+  write("dist/_astro/cover.abcd_123.png");
   checkOutput(output, result.portfolio);
+  write("dist/_astro/private-draft.abcd.svg");
+  expect(() => checkOutput(output, result.portfolio)).toThrow("dist.files");
+  unlinkSync(join(root, "dist/_astro/private-draft.abcd.svg"));
   write("dist/index.html", "/preview.html#resume");
   expect(() => checkOutput(output, result.portfolio)).toThrow("dist.content");
   write("dist/index.html");

@@ -183,11 +183,12 @@
   - **Файлы** — `src/scripts/return-to-project.ts`, `src/pages/index.astro`, `src/pages/projects/[slug].astro`, `tests/e2e/return.spec.ts`.
   - **Результат** — [Возврат](../src/scripts/return-to-project.ts) хранит положение в [записи истории вкладки](https://developer.mozilla.org/en-US/docs/Web/API/Navigation/updateCurrentEntry). [Проверены](../tests/e2e/return.spec.ts) клавиатура, допуск 8 px, возврат после перезагрузки, смена ширины, прямой вход и новая вкладка в Chromium, Firefox и WebKit. В Chrome для портала до и после перехода верх ссылки на 719,625 px. Без JS доступен `/#projects`.
 
-- [ ] **4.2.5 · Подготовить страницу ошибки и индексацию**
+- [x] **4.2.5 · Подготовить страницу ошибки и индексацию**
   - **Требования** — P06, SEO01–SEO02. **Зависимости** — 4.2.3.
   - **Готовность** — Есть статическая 404 с `noindex` и выходом к проектам. Для главной и кейсов заданы уникальные метаданные, canonical и Open Graph. Карта содержит только индексируемые адреса.
   - **Проверка** — Сверить HTML, sitemap, абсолютную ссылку в `robots.txt` и страницу ошибки на локальной сборке. Проверить неизвестный адрес и черновой проект. Ответ целевого хостинга проверить в 8.2.
   - **Файлы** — `src/pages/404.astro`, `src/pages/robots.txt.ts`, `src/layouts/SiteLayout.astro`, `astro.config.ts`, `tests/e2e/seo.spec.ts`.
+  - **Результат** — [Тест SEO и 404](../tests/e2e/seo.spec.ts) проверяет метаданные, [Open Graph](https://ogp.me/), обложку, [карту и robots.txt](https://docs.astro.build/en/guides/integrations-guide/sitemap/) без JS. В Chrome подтверждены HTTP 404 и `noindex`. В изолированной копии после локальной сборки прошёл синтетический выпуск с HTTPS, PNG и скрытой записью. Общий импорт заменён на [image() коллекций](https://docs.astro.build/en/reference/modules/astro-content/), устранено попадание неиспользуемых SVG. Проверка выхода отклоняет посторонние изображения. Реальные материалы и хостинг ожидают Б1–Б6.
 
 - [ ] **4.2.6 · Проверить основу для трёх независимых ветвей**
   - **Требования** — P01–P07, C01, QA02. **Зависимости** — 4.2.4, 4.2.5.

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative as relativePath, sep } from "node:path";
+import { join, parse, relative as relativePath, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Portfolio } from "../src/lib/content/portfolio.ts";
 
@@ -11,8 +11,17 @@ export function checkOutput(dir: URL, portfolio: Portfolio) {
     "sitemap-0.xml",
     "robots.txt",
   ]);
-  for (const project of portfolio.projects)
+  // Astro may emit both the original SVG and an optimised variant.
+  const imageNames = new Set<string>();
+  const allowImage = (src?: string) => {
+    if (src) imageNames.add(parse(src).name);
+  };
+  allowImage(portfolio.profile.seo.image);
+  for (const project of portfolio.projects) {
     paths.add(project.href.slice(1) + "index.html");
+    allowImage(project.seo.image);
+    project.images?.forEach((image) => allowImage(image.src));
+  }
   if (portfolio.profile.resume.startsWith("/"))
     paths.add(portfolio.profile.resume.slice(1));
   for (const relative of readdirSync(dir, {
@@ -24,10 +33,13 @@ export function checkOutput(dir: URL, portfolio: Portfolio) {
     const path = relativePath(fileURLToPath(dir), filename)
       .split(sep)
       .join("/");
+    const image =
+      /^_astro\/([a-z0-9-]+)\.[\w-]+\.(?:png|jpe?g|avif|webp|svg)$/i.exec(path);
     if (
       !relative.isFile() ||
       (!paths.delete(path) &&
-        !/^_astro\/[\w.-]+\.(css|js|png|jpe?g|avif|webp|svg)$/.test(path))
+        !/^_astro\/[\w.-]+\.(css|js)$/.test(path) &&
+        !(image && imageNames.has(image[1])))
     ) {
       throw new Error("dist.files: remove unapproved files from the build.");
     }

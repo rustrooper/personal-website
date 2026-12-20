@@ -53,7 +53,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const { pathname } = new URL(page);
-        return pathname === "/" || pathname.startsWith("/projects/");
+        return pathname === "/" || /^\/projects\/[a-z0-9-]+\/$/.test(pathname);
       },
     }),
     {
