@@ -1,0 +1,21 @@
+---
+import { palettes } from "../../lib/themes";
+import "../../styles/palette.css";
+---
+
+<div class="palette" hidden>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls="samples"
+    aria-label="Выбрать палитру"
+  ></button>
+  <div id="samples" role="radiogroup" aria-label="Выбрать палитру" inert>
+    {palettes.map(({ id, name }, index) => (
+      <label data-palette={id} style={`--slot:${index}`}>
+        <input type="radio" name="palette" value={id} aria-label={name} />
+      </label>
+    ))}
+  </div>
+</div>
+<script src="../../scripts/palette.ts"></script>

@@ -1,4 +1,5 @@
 ---
+import PalettePicker from "../themes/PalettePicker.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
 interface Props {
   profile: Portfolio["profile"];
@@ -41,7 +42,7 @@ const label = { home: "Главная", case: "Проекты", error: "404" }[p
       </a>
     </div>
   </nav>
-  <slot name="palette" />
+  <PalettePicker />
 </header>
 <script src="../../scripts/menu.ts"></script>
 
@@ -119,6 +120,7 @@ const label = { home: "Главная", case: "Проекты", error: "404" }[p
   }
   @media (width < 768px) {
     header {
+      container-type: inline-size;
       grid-template-rows: minmax(30px, auto) auto;
     }
     .stamp,
@@ -147,6 +149,16 @@ const label = { home: "Главная", case: "Проекты", error: "404" }[p
     [aria-current]::after {
       content: "✓" / "";
       margin-inline-start: auto;
+    }
+    /* Reserve the second row before opening the samples at large text sizes. */
+    @container (width < calc(160px + 6em)) {
+      button:not([hidden]) {
+        grid-area: 2 / 1 / 3 / -1;
+        margin-top: 44px;
+      }
+      button:not([hidden]) + #menu {
+        grid-row: 3;
+      }
     }
   }
 </style>

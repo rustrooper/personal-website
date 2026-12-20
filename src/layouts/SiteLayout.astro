@@ -2,6 +2,7 @@
 import Header from "../components/pages/Header.astro";
 import SocialMeta from "../components/pages/SocialMeta.astro";
 import type { Portfolio } from "../lib/content/portfolio";
+import { paletteKey, palettes } from "../lib/themes";
 import "../styles/global.css";
 
 // https://docs.astro.build/en/basics/layouts/
@@ -12,13 +13,24 @@ interface Props {
   cover?: Portfolio["profile"]["cover"];
 }
 const { profile, page, seo, cover } = Astro.props;
+const paletteIds = palettes.map(({ id }) => id);
 const title = seo?.title ?? "Страница не найдена — " + profile.name;
 ---
 
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-palette="default">
   <head>
     <meta charset="utf-8" />
+    {/* https://docs.astro.build/en/reference/directives-reference/#definevars */}
+    <script define:vars={{ paletteKey, paletteIds }}>
+      try {
+        const saved = localStorage.getItem(paletteKey);
+        if (paletteIds.includes(saved))
+          document.documentElement.dataset.palette = saved;
+      } catch {
+        // The static document already uses the default palette.
+      }
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"

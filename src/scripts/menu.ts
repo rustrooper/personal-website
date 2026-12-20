@@ -13,8 +13,13 @@ if (button) {
   }
   button.addEventListener("click", () => {
     const open = button.getAttribute("aria-expanded") !== "true";
+    if (open) document.dispatchEvent(new Event("menu-open"));
     setOpen(button, open);
     if (!open) button.focus();
+  });
+  document.addEventListener("palette-open", () => {
+    if (document.querySelector("#menu :focus")) button.focus();
+    setOpen(button, false);
   });
   document.addEventListener("keydown", (event) => {
     if (

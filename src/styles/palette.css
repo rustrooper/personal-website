@@ -1,0 +1,178 @@
+.palette {
+  --step: 27px;
+  --span: calc(8 * var(--step));
+  --page: var(--paper);
+  grid-area: 1 / 3;
+  position: relative;
+  justify-self: end;
+  z-index: 1;
+  width: 22px;
+  height: 29px;
+}
+.palette button[data-at-stack] {
+  z-index: 4;
+}
+.palette button[aria-expanded="true"]:not([data-at-stack]) {
+  right: var(--span);
+  line-height: 1;
+}
+.palette button[aria-expanded="true"]:not([data-at-stack])::before {
+  content: "×" / "";
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+@media (hover: hover) {
+  .palette button:not(:hover, :focus-visible)::before {
+    visibility: hidden;
+  }
+}
+.palette button {
+  position: absolute;
+  top: -7.5px;
+  right: -5px;
+  width: var(--target);
+  height: var(--target);
+}
+/* Keep the pointer inside the picker when it crosses a gap. */
+.palette:has([aria-expanded="true"])::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px -8px auto;
+  width: calc(var(--span) + 12px);
+}
+#samples {
+  pointer-events: none;
+}
+#samples label {
+  --offset: translate(0, 0) rotate(0deg);
+  --scale: 0.5;
+  --lift: 0px;
+  --paint: var(--accent);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--paint) 0 64%, var(--paper) 64%);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px var(--paint),
+    0 0 0 1.5px var(--page),
+    0 2px 4px #00000029;
+  transform: var(--offset) scale(var(--scale));
+  translate: 0 var(--lift);
+  opacity: 0;
+  visibility: hidden;
+}
+#samples [data-palette="default"] {
+  --paint: var(--ink);
+}
+#samples label::before,
+#samples label::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: 5.5px;
+  width: 8px;
+  height: 2px;
+  background: var(--paint);
+}
+#samples label::after {
+  bottom: 3px;
+  width: 12px;
+  height: 1px;
+  opacity: 0.55;
+}
+#samples input {
+  position: absolute;
+  inset: 0 -2px;
+  width: 26px;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#samples label:has(:focus-visible),
+#samples[data-keyboard] label:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+#samples :is([data-depth="0"], [data-depth="1"], [data-depth="2"]),
+#samples:not([inert]) label {
+  --scale: 1;
+  opacity: 1;
+  visibility: visible;
+}
+#samples [data-depth="0"] {
+  z-index: 3;
+}
+#samples [data-depth="1"] {
+  --offset: translate(-4px, 1px) rotate(-10deg);
+  z-index: 2;
+}
+#samples [data-depth="2"] {
+  --offset: translate(-8px, 3px) rotate(-20deg);
+}
+#samples:not([inert]) label {
+  --offset: translate(calc((var(--slot) - 7) * var(--step)), 0) rotate(0deg);
+  pointer-events: auto;
+}
+#samples:not([inert]) label:hover {
+  --lift: -3px;
+}
+#samples:not([inert]) [data-depth="0"] {
+  --lift: -6px;
+}
+@media (width < 768px) {
+  .palette {
+    --span: calc(4 * var(--step));
+  }
+  .palette button[aria-expanded="true"]:not([data-at-stack]) {
+    top: 38px;
+    height: 26px;
+  }
+  .palette:has([aria-expanded="true"])::before {
+    bottom: -42px;
+  }
+  #samples:not([inert]) label {
+    --offset: translate(
+        calc((mod(var(--slot), 4) - 3) * var(--step)),
+        var(--row, 0px)
+      )
+      rotate(0deg);
+  }
+  #samples label:nth-child(-n + 4) {
+    --row: 36px;
+  }
+}
+@media (forced-colors: active) {
+  #samples label {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+  #samples label:has(:checked) {
+    background: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #samples label {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .palette {
+    --chip-move: 380ms;
+    --chip-step: 22ms;
+    --spring: cubic-bezier(0.3, 1.45, 0.4, 1);
+  }
+  #samples label {
+    transition:
+      transform var(--chip-move) var(--spring),
+      translate var(--chip-move) var(--spring),
+      opacity 0s var(--chip-move),
+      visibility 0s var(--chip-move);
+  }
+  #samples:not([inert]) label {
+    --delay: calc(var(--slot) * var(--chip-step));
+    transition:
+      transform var(--chip-move) var(--spring) var(--delay),
+      translate var(--chip-move) var(--spring),
+      opacity 160ms ease-out var(--delay);
+  }
+}

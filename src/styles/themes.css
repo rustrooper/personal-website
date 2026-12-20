@@ -1,0 +1,115 @@
+/* Animate within each scheme. An OS change switches both foreground and
+   background at once, even halfway through a palette transition.
+   https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property */
+@property --light-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --light-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #087167;
+}
+@property --dark-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c1917;
+}
+@property --dark-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #74decc;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --theme-fade: 320ms;
+    transition-property:
+      --light-paper, --light-accent, --dark-paper, --dark-accent;
+    transition-duration: var(--theme-fade);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}
+
+/* Share the same pairs between the page and the eight samples. */
+[data-palette="default"] {
+  --light-paper: #fff;
+  --light-accent: #087167;
+  --dark-paper: #1c1917;
+  --dark-accent: #74decc;
+}
+[data-palette="sepia"] {
+  --light-paper: #faf1e1;
+  --light-accent: #86471d;
+  --dark-paper: #261e18;
+  --dark-accent: #f1ad6b;
+}
+[data-palette="cobalt"] {
+  --light-paper: #eff5ff;
+  --light-accent: #1035ab;
+  --dark-paper: #101c3c;
+  --dark-accent: #a9c7ff;
+}
+[data-palette="garnet"] {
+  --light-paper: #fff0f1;
+  --light-accent: #95183a;
+  --dark-paper: #331520;
+  --dark-accent: #ffadc5;
+}
+[data-palette="forest"] {
+  --light-paper: #eaf6ed;
+  --light-accent: #176443;
+  --dark-paper: #152821;
+  --dark-accent: #91eab6;
+}
+[data-palette="terracotta"] {
+  --light-paper: #ffece3;
+  --light-accent: #b73312;
+  --dark-paper: #36190e;
+  --dark-accent: #ffab8b;
+}
+[data-palette="honey"] {
+  --light-paper: #fff8d8;
+  --light-accent: #865506;
+  --dark-paper: #292410;
+  --dark-accent: #ffd25a;
+}
+[data-palette="graphite"] {
+  --light-paper: #efeff0;
+  --light-accent: #515867;
+  --dark-paper: #181a20;
+  --dark-accent: #c0c6d5;
+}
+
+[data-palette] {
+  --paper: var(--light-paper);
+  --accent: var(--light-accent);
+}
+:root {
+  color-scheme: light dark;
+  --ink: #2c2c2c;
+  --greeting: #b42532;
+  --word: var(--accent);
+  --muted: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 20%, var(--paper));
+  --edge: color-mix(in srgb, var(--ink) 13%, var(--paper));
+  --focus: var(--accent);
+  --underline: color-mix(in srgb, currentColor 58%, var(--paper));
+}
+@media (prefers-color-scheme: dark) {
+  [data-palette] {
+    --paper: var(--dark-paper);
+    --accent: var(--dark-accent);
+  }
+  :root {
+    --ink: #f5f5f4;
+    --greeting: #ff7979;
+  }
+  :root[data-palette="default"] {
+    --word: var(--greeting);
+  }
+}
