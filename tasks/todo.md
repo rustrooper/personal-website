@@ -1,6 +1,6 @@
 # Чек-лист разработки портфолио Даниила Симонова — V1
 
-**Текущий этап — дизайн A зафиксирован.** [План](plan.md) актуализирован 20 декабря 2026 года. [Дизайн-система](../DESIGN.md) и [контрольные снимки](../docs/design/README.md) готовы. Следующая задача — 3.1 после отдельного указания автора. Основная разработка не начата. Публикация требует отдельного разрешения в 8.1.
+**Текущий этап — основа приложения проверена.** [План](plan.md) актуализирован 20 декабря 2026 года. [Дизайн-система](../DESIGN.md) и [контрольные снимки](../docs/design/README.md) готовы. Следующая задача — 4.1.1 после указания автора продолжить разработку. Публикация требует отдельного разрешения в 8.1.
 
 | Группа задач | Перейти к разделу |
 | --- | --- |
@@ -88,35 +88,45 @@
 
 Использовать [выбранный стек](../SPEC.md#технологический-стек) и [структуру проекта](../SPEC.md#проектная-структура). Переходы реализовать по D03.
 
-- [ ] **3.1 · Зафиксировать среду и зависимости**
+- [x] **3.1 · Зафиксировать среду и зависимости**
   - **Требования** — D04, QA01. **Зависимости** — 2.2 и отдельное указание начать основную разработку.
   - **Готовность** — Для Node.js 24 LTS и pnpm 10 закреплены совместимые версии утверждённых пакетов, `packageManager` и lock-файл.
   - **Проверка** — Сверить `node --version` и `pnpm --version`. В чистом окружении выполнить `pnpm install --frozen-lockfile` и проверить неизменность lock-файла.
   - **Файлы** — `.node-version`, `package.json`, `pnpm-lock.yaml`, `.gitignore`.
+  - **Результат 20.12.2026** — Node.js 24.24.0, pnpm 10.34.10, Astro 7.5.2, TypeScript 6.0.3, Tailwind CSS 4.3.5, Vitest 5.1.2, Playwright 1.66.1. Версии остальных пакетов закреплены в [манифесте](../package.json). Чистая установка 314 пакетов в отдельном каталоге командой `pnpm install --frozen-lockfile --offline` из локального store прошла, хеш lock-файла совпал. Проверена загрузка Sharp 0.35.6 из зависимостей Astro. Node.js и pnpm размещены в игнорируемом `.tooling/` для работы в текущем окружении. В корне этой рабочей копии выполнить `. .\.tooling\activate.ps1` в PowerShell для активации локальной среды и кешей.
+  - **Источники** — [Node.js LTS](https://nodejs.org/en/about/previous-releases), [pnpm 10](https://pnpm.io/10.x/installation), [минимум Node.js для Astro](https://docs.astro.build/en/install-and-setup/#prerequisites), [совместимость Astro Check с TypeScript](https://registry.npmjs.org/@astrojs/check/0.9.12), [миграция Astro 7 и Vite 8](https://docs.astro.build/en/guides/upgrade-to/v7/).
 
-- [ ] **3.2 · Настроить статический Astro и стили**
+- [x] **3.2 · Настроить статический Astro и стили**
   - **Требования** — UI01–UI02, P07. **Зависимости** — 3.1.
   - **Готовность** — Astro 7 собирает статический HTML, TypeScript работает в строгом режиме, Tailwind CSS 4 подключён через Vite. В базовых стилях доступны переменные из P07.
   - **Проверка** — Запустить `pnpm exec astro check --minimumFailingSeverity error`. Открыть локальную страницу и проверить применение классов и переменных в вычисленных стилях.
   - **Файлы** — `astro.config.ts`, `tsconfig.json`, `src/styles/global.css`, `src/pages/index.astro`.
+  - **Результат 20.12.2026** — `astro check --minimumFailingSeverity error` и `tsc --noEmit` прошли. Dev-сервер вернул HTTP 200 в Chromium с отключённым JavaScript. На технической странице при высоте окна 720 CSS px класс `min-h-screen` дал вычисленную высоту 720 px, проверены шесть переменных P07. Playwright подтвердил светлый и тёмный базовые фоны. Полная компоновка и остальные токены относятся к 4.2 и 5а.
+  - **Источники** — [конфигурация Astro](https://docs.astro.build/en/reference/configuration-reference/), [строгая типизация](https://docs.astro.build/en/guides/typescript/#tsconfig-templates), [плагин Tailwind для Astro](https://tailwindcss.com/docs/installation/framework-guides/astro), [область поиска классов](https://tailwindcss.com/docs/detecting-classes-in-source-files#setting-your-base-path).
 
-- [ ] **3.3 · Разделить локальную и релизную сборки**
+- [x] **3.3 · Разделить локальную и релизную сборки**
   - **Требования** — C05, QA02, REL01. **Зависимости** — 3.2.
   - **Готовность** — Локальный режим пишет в `dist-local/`. Выпуск требует допустимого `SITE_URL` и публичных данных, пишет в `dist/`. Контрольные материалы и отчёты исключены из публикации.
   - **Проверка** — Выполнить `pnpm run build:local`. Проверить, что `dist/` не меняется. Без публичного адреса или данных `pnpm run build` должен завершиться ошибкой.
-  - **Файлы** — `package.json`, `astro.config.ts`, `scripts/build.ts`, `.gitignore`.
+  - **Файлы** — `package.json`, `astro.config.ts`, `scripts/build.ts`, `src/lib/site-url.ts`, `.gitignore`.
+  - **Результат 20.12.2026** — `pnpm run build:local` создал `dist-local/index.html`, CSS с хешем и два XML-файла sitemap. В каталоге нет материалов `docs/`, служебных настроек и отчётов. Временная строка из `src/content/` с классом Tailwind не появилась в HTML и CSS, каталог исключён из поиска классов. `pnpm run build` вернул код 1 с пустым `SITE_URL` и с допустимым по синтаксису адресом при отсутствии готового контента. `dist/` не создан. В 4.1.3 заменить временный запрет проверкой допуска реальных записей и состава выпуска.
+  - **Источники** — [Astro CLI](https://docs.astro.build/en/reference/cli-reference/), [хук настройки конфигурации](https://docs.astro.build/en/reference/integrations-reference/#astroconfigsetup), [фильтр sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/#filter), [запуск TypeScript в Node.js 24](https://nodejs.org/docs/latest-v24.x/api/typescript.html).
 
-- [ ] **3.4 · Настроить проверку стиля и модульные тесты**
+- [x] **3.4 · Настроить проверку стиля и модульные тесты**
   - **Требования** — C03, C05. **Зависимости** — 3.3.
   - **Готовность** — Prettier проверяет шаблоны Astro и TypeScript. В `lint` включена проверка соглашений о контенте. Vitest различает допустимый и тестовый адрес релиза.
   - **Проверка** — Выполнить `pnpm run lint` и `pnpm exec vitest run`. Убедиться, что проверка обнаруживает специально внесённую ошибку, затем вернуть корректный пример.
   - **Файлы** — `package.json`, `prettier.config.mjs`, `scripts/lint-content.ts`, `vitest.config.ts`, `tests/unit/site-url.test.ts`.
+  - **Результат 20.12.2026** — `pnpm run lint` прошёл, Vitest выполнил 20 успешных тестов `SITE_URL`. Временный файл `Invalid-Name.md` вызвал ожидаемый отказ проверки соглашений о контенте. После удаления файла линтинг снова прошёл. Валидация полей Markdown будет добавлена в 4.1.
+  - **Источники** — [Prettier для Astro](https://docs.astro.build/en/editor-setup/#prettier), [Vitest в Astro](https://docs.astro.build/en/guides/testing/#vitest), [WHATWG URL API в Node.js](https://nodejs.org/api/url.html#urlparseinput-base).
 
-- [ ] **3.5 · Настроить браузерные проверки**
+- [x] **3.5 · Настроить браузерные проверки**
   - **Требования** — QA01–QA02, AX01. **Зависимости** — 3.4.
   - **Готовность** — Обе конфигурации Playwright используют общие сценарии и раздельные каталоги. Подключены три движка и axe. Релизный просмотр не пересобирает сайт.
   - **Проверка** — Выполнить `pnpm exec playwright install chromium firefox webkit` и `pnpm exec playwright test --config playwright.local.config.ts` на локальной сборке. Сверить путь к проверенным файлам.
   - **Файлы** — `playwright.config.ts`, `playwright.local.config.ts`, `tests/e2e/smoke.spec.ts`, `tests/e2e/axe.ts`.
+  - **Результат 20.12.2026** — установлены Chromium 161.0.8219.4, Firefox 162.0.1 и WebKit 27.2 от Playwright. `pnpm exec playwright test --config playwright.local.config.ts` прошёл 6 из 6 проверок на HTML из `dist-local/`, включая axe WCAG A/AA. Firefox завис при первом запуске в ограниченной среде Windows, повторный полный прогон вне песочницы прошёл на всех движках. Обе конфигурации с `--list` перечисляют одни и те же шесть проверок. Отчёт — `reports/playwright-local/`. Проверка релизных страниц относится к этапу 7.
+  - **Источники** — [конфигурация Playwright](https://playwright.dev/docs/test-configuration), [webServer](https://playwright.dev/docs/test-webserver), [axe](https://playwright.dev/docs/accessibility-testing).
 
 ## 4. Данные и страницы
 
