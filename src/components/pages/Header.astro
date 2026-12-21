@@ -77,9 +77,19 @@ const label = {
     transform: rotate(-3deg);
     box-shadow: 0 3px currentColor;
   }
-  .stamp:active span {
-    transform: translateY(3px) rotate(-3deg);
-    box-shadow: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .stamp span {
+      transition:
+        transform 120ms ease,
+        box-shadow 120ms ease;
+    }
+    .stamp:active:hover span {
+      transform: translateY(3px) rotate(-3deg);
+      box-shadow: none;
+    }
+    button::after {
+      transition: transform 150ms ease;
+    }
   }
   nav {
     display: contents;

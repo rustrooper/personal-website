@@ -4,6 +4,7 @@ import CaseImages from "../../components/pages/CaseImages.astro";
 import Icon from "../../components/pages/Icon.astro";
 import { getPortfolio } from "../../lib/content/portfolio";
 import type { InferGetStaticPropsType } from "astro";
+import "../../styles/transitions.css";
 
 // https://docs.astro.build/en/guides/routing/#static-ssg-mode
 export async function getStaticPaths() {
@@ -88,8 +89,10 @@ const split = html.indexOf("</p>") + 4;
   .back {
     --arrow-width: 0.9em;
   }
-  .back:is(:hover, :focus-visible) {
-    --arrow-shift: -3px;
+  @media (prefers-reduced-motion: no-preference) {
+    .back:is(:hover, :focus-visible) {
+      --arrow-shift: -3px;
+    }
   }
   .back :global(svg) {
     transform: rotate(180deg);

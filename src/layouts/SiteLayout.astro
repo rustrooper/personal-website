@@ -49,6 +49,55 @@ const title =
       <meta name="robots" content="noindex" />
     )}
     <title>{title}</title>
+    {(page === "home" || page === "case") && <script is:inline>
+      // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageswap_event
+      // https://developer.mozilla.org/en-US/docs/Web/API/Window/pagereveal_event
+      let activeTransition;
+      let activeTitle;
+      function projectTransition(transition, otherUrl) {
+        if (!transition) return;
+        transition.ready.catch(() => {});
+        activeTransition?.skipTransition();
+        activeTitle?.style.removeProperty("view-transition-name");
+        const current = location.pathname;
+        const other = otherUrl ? new URL(otherUrl).pathname : "";
+        const projectPath =
+          current === "/" ? other : other === "/" ? current : "";
+        const slug = /^\/projects\/([a-z0-9-]+)\/$/.exec(projectPath)?.[1];
+        const title =
+          slug && document.querySelector('[data-title="' + slug + '"]');
+        const preference = matchMedia("(prefers-reduced-motion: reduce)");
+        if (!title || preference.matches) {
+          transition.skipTransition();
+          return;
+        }
+        activeTransition = transition;
+        activeTitle = title;
+        title.style.viewTransitionName = "project-" + slug;
+        const stop = () => {
+          if (preference.matches) transition.skipTransition();
+        };
+        preference.addEventListener("change", stop);
+        const finish = () => {
+          preference.removeEventListener("change", stop);
+          if (activeTransition === transition) {
+            title.style.removeProperty("view-transition-name");
+            activeTransition = undefined;
+            activeTitle = undefined;
+          }
+        };
+        transition.finished.then(finish, finish);
+      }
+      addEventListener("pageswap", (event) => {
+        projectTransition(event.viewTransition, event.activation?.entry?.url);
+      });
+      addEventListener("pagereveal", (event) => {
+        projectTransition(
+          event.viewTransition,
+          window.navigation?.activation?.from?.url,
+        );
+      });
+    </script>}
     {seo && (
       <SocialMeta
         seo={seo}

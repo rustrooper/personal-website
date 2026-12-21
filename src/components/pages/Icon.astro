@@ -1,6 +1,6 @@
 ---
 interface Props {
-  name: "city" | "project" | "telegram" | "arrow";
+  name: "city" | "project" | "telegram" | "hh" | "arrow";
   slug?: string;
 }
 const { name, slug } = Astro.props;
@@ -24,6 +24,15 @@ const { name, slug } = Astro.props;
       fill="#268fce"
       d="M2 10 21 3q2-1 1 2l-3 15q-.3 1.5-2 .4L9 15l8-8-10 7-5-2q-2-1 0-2"
     />
+  )}
+  {name === "hh" && (
+    <>
+      <circle cx="12" cy="12" r="12" fill="#f00" />
+      <path
+        fill="#fff"
+        d="M6.2 7.6H8v2.91c.38-.55.97-.85 1.7-.85 1.27 0 2.1.88 2.1 2.37v3.7H10v-3.42c0-.76-.32-1.17-.93-1.17-.67 0-1.07.49-1.07 1.33v3.26H6.2Z M12.8 7.6h1.8v2.91c.38-.55.97-.85 1.7-.85 1.27 0 2.1.88 2.1 2.37v3.7h-1.8v-3.42c0-.76-.32-1.17-.93-1.17-.67 0-1.07.49-1.07 1.33v3.26h-1.8Z"
+      />
+    </>
   )}
   {name === "arrow" && (
     <path
@@ -85,7 +94,8 @@ const { name, slug } = Astro.props;
   .city {
     margin-right: 0.18em;
   }
-  .telegram {
+  .telegram,
+  .hh {
     width: 1.05em;
     height: 1.05em;
   }

@@ -1,5 +1,36 @@
 import { expect, test } from "@playwright/test";
 
+test("monogram press and standard links respond without changing layout", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const stamp = page.locator(".stamp");
+  const mark = stamp.locator("span");
+  await expect(mark).toHaveCSS("transition-duration", "0.12s, 0.12s");
+  const original = await mark.boundingBox();
+  await stamp.hover();
+  await page.mouse.down();
+  await expect(mark).toHaveCSS("box-shadow", "none");
+  expect((await mark.boundingBox())!.y - original!.y).toBeCloseTo(3, 0);
+  await page.mouse.move(150, 100);
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await mark.boundingBox())!.y)
+    .toBeCloseTo(original!.y, 0);
+  const link = page.locator("#intro .actions a").first();
+  const bounds = await link.boundingBox();
+  await link.focus();
+  await expect(link).toHaveCSS("transition-duration", "0.15s");
+  expect(await link.boundingBox()).toEqual(bounds);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await stamp.hover();
+  await page.mouse.down();
+  expect(await mark.boundingBox()).toEqual(original);
+  await page.mouse.move(150, 100);
+  await page.mouse.up();
+});
+
 test("project link border animates on hover and keyboard focus without moving the list", async ({
   page,
 }) => {

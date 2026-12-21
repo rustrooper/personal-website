@@ -1,46 +1,64 @@
 ---
 import Icon from "./Icon.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
+import "../../styles/caret.css";
 type Props = Pick<Portfolio, "profile">;
 const { profile } = Astro.props;
 const { name, role, city, intro, closing } = profile;
 ---
 
 <section id="intro">
-  <h1>
-    <span class="greeting">Привет</span>, Я{" "}
-    <strong>{name.split(" ")[0]}</strong>, {role} {/* prettier-ignore */}
-    <span class="place"><Icon name="city" />{city}.</span> {intro}{" "}
-    <strong>
-      {closing.prefix}{" "}
-      <span class="ending">{closing.words[0] + closing.ending}</span>
-    </strong>
-  </h1>
-  <div class="actions">
-    <a href={profile.telegram} tabindex="0">
-      <span class="action-label">
-        <Icon name="telegram" />
-        Написать в Telegram
-      </span>
-    </a>
-    <a href={profile.resume} tabindex="0">
-      <span class="action-label">Резюме</span>
-    </a>
+  <div data-section-content>
+    <h1>
+      <strong class="greeting">Привет</strong>, Я{" "}
+      <strong>{name.split(" ")[0]}</strong>, {role} {/* prettier-ignore */}
+      <span class="place">из <Icon name="city" />{city}.</span> {intro}{" "}
+      <strong>
+        {closing.prefix}{" "}
+        <span
+          class="ending"
+          data-typewriter
+          data-words={JSON.stringify(closing.words)}
+          data-ending={closing.ending}
+        >
+          <span class="original">{closing.words[0] + closing.ending}</span>
+          {closing.words.map((word) => (
+            <span data-reserve={word + closing.ending} aria-hidden="true" />
+          ))}
+          <span class="typed" aria-hidden="true" hidden></span>
+        </span>
+      </strong>
+    </h1>
+    <div class="actions">
+      <a href={profile.telegram} tabindex="0">
+        <span class="action-label">
+          <Icon name="telegram" />
+          Написать в Telegram
+        </span>
+      </a>
+      <a href={profile.resume} tabindex="0">
+        <span class="action-label">
+          <Icon name="hh" />
+          Резюме
+        </span>
+      </a>
+      <button
+        type="button"
+        class="caret-pause"
+        aria-label="Остановить анимацию"
+        hidden
+      ></button>
+    </div>
   </div>
 </section>
 <style>
-  .place,
-  .ending {
+  .place {
     display: inline-block;
     max-width: 100%;
   }
   .greeting,
   .ending {
     color: var(--accent);
-  }
-  .ending {
-    /* Variant A reserves 118px at the mobile 20px type size. */
-    min-width: min(100%, 5.9em);
   }
   @media (width >= 768px) {
     h1 {

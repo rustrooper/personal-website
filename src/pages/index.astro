@@ -4,6 +4,9 @@ import Intro from "../components/pages/Intro.astro";
 import ProjectList from "../components/pages/ProjectList.astro";
 import Contacts from "../components/pages/Contacts.astro";
 import { getPortfolio } from "../lib/content/portfolio";
+import "lenis/dist/lenis.css";
+import "../styles/sections.css";
+import "../styles/transitions.css";
 const { profile, projects } = await getPortfolio();
 ---
 
@@ -13,3 +16,6 @@ const { profile, projects } = await getPortfolio();
   <Contacts profile={profile} />
 </SiteLayout>
 <script src="../scripts/return-to-project.ts"></script>
+<script src="../scripts/motion/caret.ts"></script>
+<script src="../scripts/motion/wheel.ts"></script>
+<script src="../scripts/motion/sections.ts"></script>

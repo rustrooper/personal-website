@@ -132,7 +132,12 @@ test("stagger only on opening, simultaneous return, no layout shift", async ({
         const timing = move?.effect?.getTiming();
         return timing && [timing.duration, Math.round(timing.delay!)];
       });
-      await Promise.all(document.getAnimations().map((a) => a.finished));
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished),
+      );
       return result;
     });
     expect(timings).toEqual(palettes.map((_, i) => [380, open ? i * 22 : 0]));

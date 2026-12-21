@@ -12,10 +12,10 @@ test("static intro, project order and contacts match the collection", async ({
   expect(html.match(/<h1\b/g)).toHaveLength(1);
   expect(html).toContain(intro);
   const title = page.locator("h1");
-  await expect(title).toHaveText(
+  await expect(title).toHaveAccessibleName(
     "Привет, Я Даниил, " +
       role +
-      " " +
+      " из " +
       city +
       ". " +
       intro +
@@ -25,7 +25,7 @@ test("static intro, project order and contacts match the collection", async ({
       closing.words[0] +
       closing.ending,
   );
-  await expect(title.locator("strong")).toHaveCount(2);
+  await expect(title.locator("strong")).toHaveCount(3);
   const items = page.locator("#projects li");
   const sorted = projects
     .filter(({ data }) => data.status === "published")

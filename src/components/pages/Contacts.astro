@@ -9,15 +9,17 @@ const {
 ---
 
 <section id="contacts">
-  <h2>Контакты</h2>
-  {/* prettier-ignore */}
-  <p>{before} <a href={telegram} tabindex="0">{link}</a>{after}</p>
-  <div class="actions">
-    <a href={profile.github} tabindex="0">
-      <span class="action-label">GitHub</span>
-    </a>
-    <a href={profile.resume} tabindex="0">
-      <span class="action-label">Резюме</span>
-    </a>
+  <div data-section-content>
+    <h2>Контакты</h2>
+    {/* prettier-ignore */}
+    <p>{before} <a href={telegram} tabindex="0">{link}</a>{after}</p>
+    <div class="actions">
+      <a href={profile.github} tabindex="0">
+        <span class="action-label">GitHub</span>
+      </a>
+      <a href={profile.resume} tabindex="0">
+        <span class="action-label">Резюме</span>
+      </a>
+    </div>
   </div>
 </section>

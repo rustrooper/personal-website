@@ -92,6 +92,15 @@ a {
 a:is(:hover, :focus-visible) {
   text-decoration-color: currentColor;
 }
+@media (prefers-reduced-motion: no-preference) {
+  a:not(.work),
+  .agent-actions button {
+    transition: text-decoration-color 150ms ease;
+  }
+  a.back svg {
+    transition: translate 150ms ease;
+  }
+}
 :focus-visible,
 .actions a:focus-visible > .action-label {
   outline: 2px solid var(--focus);

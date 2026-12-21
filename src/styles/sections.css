@@ -1,0 +1,22 @@
+@media (prefers-reduced-motion: no-preference) {
+  section:not(:focus-within)
+    > [data-section-content][style*="--exit-progress"] {
+    transform-origin: center bottom;
+    transform: perspective(1200px) rotateX(calc(var(--exit-progress) * 1deg))
+      scale(calc(1 - var(--exit-progress) * 0.005));
+  }
+
+  /* The line is decorative. Keep all readable foregrounds at full contrast. */
+  [data-section-content] h2 {
+    border-color: color-mix(
+      in srgb,
+      var(--line)
+        var(--section-line-opacity, calc(100% - var(--exit-progress, 0) * 27%)),
+      transparent
+    );
+  }
+
+  section:focus-within > [data-section-content] {
+    --section-line-opacity: 100%;
+  }
+}
