@@ -3,7 +3,7 @@ import { palettes } from "../../src/lib/themes.ts";
 
 // DESIGN.md, light paper/accent and dark paper/accent in sample order.
 const colors = [
-  ["ffffff", "087167", "1c1917", "74decc"],
+  ["ffffff", "b42532", "1c1917", "ff7979"],
   ["faf1e1", "86471d", "261e18", "f1ad6b"],
   ["eff5ff", "1035ab", "101c3c", "a9c7ff"],
   ["fff0f1", "95183a", "331520", "ffadc5"],
@@ -100,8 +100,8 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
           ink: dark ? "f5f5f4" : "2c2c2c",
         });
         if (path === "/") {
-          expect(frame.greeting).toBe(dark ? "ff7979" : "b42532");
-          expect(frame.word).toBe(dark && !index ? frame.greeting : focus);
+          expect(frame.greeting).toBe(focus);
+          expect(frame.word).toBe(focus);
         }
         if (path === "/agent/") {
           expect(frame.markdownLink).toBe(focus);
