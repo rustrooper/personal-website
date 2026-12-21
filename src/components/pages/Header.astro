@@ -3,10 +3,15 @@ import PalettePicker from "../themes/PalettePicker.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
 interface Props {
   profile: Portfolio["profile"];
-  page: "home" | "case" | "error";
+  page: "home" | "case" | "agent" | "error";
 }
 const { profile, page } = Astro.props;
-const label = { home: "Главная", case: "Проекты", error: "404" }[page];
+const label = {
+  home: "Главная",
+  case: "Проекты",
+  agent: "Agent Mode",
+  error: "404",
+}[page];
 ---
 
 <header class="grid items-center mb-10 gap-x-4 md:gap-x-5">

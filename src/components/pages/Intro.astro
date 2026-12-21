@@ -18,11 +18,13 @@ const { name, role, city, intro, closing } = profile;
   </h1>
   <div class="actions">
     <a href={profile.telegram} tabindex="0">
-      <Icon name="telegram" />
-      Написать в Telegram
+      <span class="action-label">
+        <Icon name="telegram" />
+        Написать в Telegram
+      </span>
     </a>
     <a href={profile.resume} tabindex="0">
-      Резюме
+      <span class="action-label">Резюме</span>
     </a>
   </div>
 </section>

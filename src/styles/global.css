@@ -13,6 +13,7 @@
   --title-size: 1.875rem;
   --article-size: 1.125rem;
   --tools-size: 1rem;
+  --code-size: 0.9375rem;
   --measure: 720px;
   --gutter: 24px;
   --target: 44px;
@@ -36,6 +37,7 @@
     --note: 1.0625rem;
     --title-size: 2.25rem;
     --article-size: 1.25rem;
+    --code-size: 1rem;
     --page-top: 64px;
     --rhythm: 64px;
   }
@@ -90,9 +92,13 @@ a {
 a:is(:hover, :focus-visible) {
   text-decoration-color: currentColor;
 }
-:focus-visible {
+:focus-visible,
+.actions a:focus-visible > .action-label {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
+}
+.actions a:has(> .action-label):focus-visible {
+  outline: none;
 }
 .skip {
   background: var(--paper);
@@ -129,6 +135,12 @@ h2 {
 .actions a {
   display: inline-flex;
   align-items: center;
-  gap: 0.3em;
   min-height: var(--target);
+}
+.action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-width: 0;
+  text-decoration: inherit;
 }

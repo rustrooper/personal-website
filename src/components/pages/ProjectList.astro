@@ -1,8 +1,14 @@
 ---
 import Icon from "./Icon.astro";
+import ProjectLink from "./ProjectLink.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
 type Props = Pick<Portfolio, "projects">;
 const { projects } = Astro.props;
+const glowColors: Partial<Record<string, string>> = {
+  reagents: "#10b391",
+  "internal-portal": "#f38729",
+  tutormate: "#5277d7",
+};
 ---
 
 <section id="projects" tabindex="-1">
@@ -10,17 +16,16 @@ const { projects } = Astro.props;
   <ul role="list">
     {projects.map(({ slug, title, summary, href }) => (
       <li>
-        <a
-          class="work"
+        <ProjectLink
           id={"project-" + slug}
           data-project={slug}
           href={href}
+          glowColor={glowColors[slug]}
           tabindex="0"
         >
-          <Icon name="project" slug={slug} />
+          <Icon slot="icon" name="project" slug={slug} />
           <span data-title={slug}>{title}</span>
-          <Icon name="arrow" />
-        </a>{" "}
+        </ProjectLink>{" "}
         {summary}
       </li>
     ))}
@@ -29,33 +34,5 @@ const { projects } = Astro.props;
 <style>
   li + li {
     margin-top: 24px;
-  }
-  .work {
-    display: inline-flex;
-    position: relative;
-    align-items: center;
-    vertical-align: 0.04em;
-    max-width: 100%;
-    gap: 0.22em;
-    border-radius: 1.1em;
-    border: 1px solid var(--edge);
-    padding: 0.05em 0.37em;
-    font-size: var(--project-size);
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    text-decoration: none;
-    --arrow: var(--muted);
-  }
-  .work::before {
-    content: "";
-    position: absolute;
-    inset: -7px 0;
-  }
-  .work:is(:hover, :focus-visible) {
-    color: var(--paper);
-    background: var(--ink);
-    border-color: var(--ink);
-    --arrow: currentColor;
-    --arrow-shift: 2px;
   }
 </style>

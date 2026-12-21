@@ -1,0 +1,163 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  glowColor?: string;
+}
+
+const {
+  class: className,
+  glowColor = "var(--accent)",
+  style,
+  ...attributes
+} = Astro.props;
+---
+
+<a
+  {...attributes}
+  style={
+    typeof style === "string"
+      ? `${style};--glow-color:${glowColor}`
+      : { ...style, "--glow-color": glowColor }
+  }
+  class:list={[
+    "work relative inline-flex max-w-full items-center gap-[0.22em] rounded-[1.1em] px-[0.37em] py-[0.05em] font-medium",
+    className,
+  ]}
+>
+  <slot name="icon" />
+  <span class="project-label">
+    <slot />
+  </span>
+  <span class="relative top-[0.08em] arrow-container grid size-[1.1em] shrink-0 place-items-center">
+    <Icon name="arrow" />
+  </span>
+</a>
+
+<style>
+  /* https://developer.mozilla.org/en-US/docs/Web/CSS/@property */
+  @property --project-border-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .work {
+    vertical-align: 0.04em;
+    border: 1px solid var(--edge);
+    font-size: var(--project-size);
+    letter-spacing: -0.025em;
+    text-decoration: none;
+    transition: box-shadow 300ms ease-out;
+    --arrow: var(--muted);
+    --project-border-cycle: 4s;
+  }
+
+  .work::before {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+
+  @supports (mask-composite: exclude) {
+    .work::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border: 2px solid transparent;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: conic-gradient(
+          from var(--project-border-angle),
+          transparent 0%,
+          var(--glow-color) 7%,
+          var(--glow-color) 21%,
+          transparent 32%
+        )
+        border-box no-repeat;
+      /* https://developer.mozilla.org/en-US/docs/Web/CSS/mask-composite */
+      mask:
+        linear-gradient(#000, #000) padding-box,
+        linear-gradient(#000, #000) border-box;
+      mask-composite: exclude;
+      transition: opacity 300ms ease-out;
+    }
+
+    .work:is(:hover, :focus-visible) {
+      border-color: transparent;
+    }
+
+    .work:is(:hover, :focus-visible)::after {
+      opacity: 1;
+      animation: project-border-spin var(--project-border-cycle) linear infinite;
+    }
+  }
+
+  .work > :global(svg) {
+    /* Align the leading artwork with the cap height of the system font. */
+    position: relative;
+    top: 0.05em;
+  }
+
+  .project-label {
+    /* https://developer.mozilla.org/en-US/docs/Web/CSS/text-box-trim */
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  @supports (text-box-trim: trim-both) and (text-box-edge: cap alphabetic) {
+    .work {
+      vertical-align: baseline;
+    }
+
+    .project-label {
+      /* Keep descenders inside the pill when the title wraps. */
+      padding-block: 0.25em;
+    }
+
+    .work > :global(svg) {
+      top: 0;
+    }
+  }
+
+  .arrow-container > :global(svg.arrow) {
+    width: 100%;
+    height: 100%;
+    rotate: -45deg;
+    transition:
+      translate 150ms ease,
+      rotate 150ms ease;
+  }
+
+  .work:is(:hover, :focus-visible) {
+    color: var(--paper);
+    background-color: var(--ink);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--glow-color) 18%, transparent);
+    --arrow: currentColor;
+    --arrow-shift: 2px;
+  }
+
+  .work:is(:hover, :focus-visible) .arrow-container > :global(svg.arrow) {
+    rotate: 0deg;
+  }
+
+  @keyframes project-border-spin {
+    to {
+      --project-border-angle: 1turn;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .work:is(:hover, :focus-visible) {
+      border-color: LinkText;
+    }
+
+    .work:is(:hover, :focus-visible)::after {
+      opacity: 0;
+      animation: none;
+    }
+  }
+</style>

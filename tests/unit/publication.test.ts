@@ -74,12 +74,17 @@ it("restricts release inputs to approved files", () => {
     "sitemap-index.xml",
     "sitemap-0.xml",
     "robots.txt",
+    "agent/index.html",
+    "portfolio.md",
   ])
     write("dist/" + name);
   for (const project of result.portfolio.projects)
     write("dist" + project.href + "index.html", project.body);
   write("dist/_astro/cover.abcd_123.png");
   checkOutput(output, result.portfolio);
+  write("dist/portfolio.md", "http://127.0.0.1:4321/preview.html");
+  expect(() => checkOutput(output, result.portfolio)).toThrow("dist.content");
+  write("dist/portfolio.md");
   write("dist/_astro/private-draft.abcd.svg");
   expect(() => checkOutput(output, result.portfolio)).toThrow("dist.files");
   unlinkSync(join(root, "dist/_astro/private-draft.abcd.svg"));

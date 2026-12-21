@@ -42,6 +42,10 @@ async function frames(duration: number) {
       greeting:
         document.querySelector(".greeting") && hex(style(".greeting").color),
       word: document.querySelector(".ending") && hex(style(".ending").color),
+      marker:
+        document.querySelector(".md-marker") && hex(style(".md-marker").color),
+      markdownLink:
+        document.querySelector(".md-link") && hex(style(".md-link").color),
     });
   } while (performance.now() - start < duration);
   return results;
@@ -70,11 +74,11 @@ function checkContrast({
   }
 }
 
-test("@a11y all 16 color schemes on home and case with visible focus", async ({
+test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/projects/tutormate/"]) {
+  for (const path of ["/", "/projects/tutormate/", "/agent/"]) {
     await page.goto(path);
     await page.locator(".palette button").press("Enter");
     for (const [index, palette] of palettes.entries()) {
@@ -98,6 +102,10 @@ test("@a11y all 16 color schemes on home and case with visible focus", async ({
         if (path === "/") {
           expect(frame.greeting).toBe(dark ? "ff7979" : "b42532");
           expect(frame.word).toBe(dark && !index ? frame.greeting : focus);
+        }
+        if (path === "/agent/") {
+          expect(frame.markdownLink).toBe(focus);
+          expect(frame.marker).toBe(frame.muted);
         }
         checkContrast(frame);
       }

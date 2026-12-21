@@ -129,7 +129,12 @@ test("@a11y Tab follows every visible action with a focus indicator", async ({
     for (const action of await page.locator("a:visible,button:visible").all()) {
       await page.keyboard.press("Tab");
       await expect(action).toBeFocused();
-      await expect(action).toHaveCSS("outline-style", "solid");
+      const indicator = (await action.evaluate((el) =>
+        el.matches(".actions a"),
+      ))
+        ? action.locator(".action-label")
+        : action;
+      await expect(indicator).toHaveCSS("outline-style", "solid");
       await expect(action).toBeInViewport();
     }
   }

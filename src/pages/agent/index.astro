@@ -1,0 +1,42 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Icon from "../../components/pages/Icon.astro";
+import { getPortfolio } from "../../lib/content/portfolio";
+import { renderPortfolioMarkdown } from "../../lib/agent/markdown";
+import { highlightMarkdown } from "../../lib/agent/highlight";
+import { LOCAL_SITE_URL } from "../../lib/site-url";
+
+const portfolio = await getPortfolio();
+const markdown = renderPortfolioMarkdown(
+  portfolio,
+  Astro.site ?? LOCAL_SITE_URL,
+);
+const routes = ["/", ...portfolio.projects.map((project) => project.href)];
+---
+
+<SiteLayout profile={portfolio.profile} page="agent">
+  <h1 class="page-title">Agent Mode</h1>
+  <div class="actions agent-actions">
+    <a
+      class="back"
+      data-agent-return={JSON.stringify(routes)}
+      href="/"
+      tabindex="0"
+    >
+      <span class="action-label">
+        <Icon name="arrow" />
+        Вернуться к сайту
+      </span>
+    </a>
+    <button hidden type="button" data-copy-markdown={markdown}>
+      Скопировать Markdown
+    </button>
+    <a href="/portfolio.md" download="portfolio.md" tabindex="0">
+      <span class="action-label">Скачать portfolio.md</span>
+    </a>
+  </div>
+  <p class="agent-status" role="status"></p>
+  {/* https://docs.astro.build/en/reference/directives-reference/#sethtml — highlightMarkdown escapes every token. */}
+  <pre class="agent-document"><code set:html={highlightMarkdown(markdown)} /></pre>
+</SiteLayout>
+<script src="../../scripts/copy-markdown.ts"></script>

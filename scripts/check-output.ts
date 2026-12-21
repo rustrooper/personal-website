@@ -10,6 +10,8 @@ export function checkOutput(dir: URL, portfolio: Portfolio) {
     "sitemap-index.xml",
     "sitemap-0.xml",
     "robots.txt",
+    "agent/index.html",
+    "portfolio.md",
   ]);
   // Astro may emit both the original SVG and an optimised variant.
   const imageNames = new Set<string>();
@@ -44,7 +46,7 @@ export function checkOutput(dir: URL, portfolio: Portfolio) {
       throw new Error("dist.files: remove unapproved files from the build.");
     }
     if (
-      /\.(html|xml|js|css|txt)$/.test(path) &&
+      /\.(html|xml|js|css|txt|md)$/.test(path) &&
       /(?:127\.0\.0\.1|localhost|preview\.html|tests\/fixtures|\.test\/|\.invalid\/|\.example\/|["']status["']:\s*["'](?:draft|published))/i.test(
         readFileSync(filename, "utf8"),
       )

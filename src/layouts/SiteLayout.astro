@@ -1,20 +1,26 @@
 ---
 import Header from "../components/pages/Header.astro";
+import AgentLink from "../components/pages/AgentLink.astro";
 import SocialMeta from "../components/pages/SocialMeta.astro";
 import type { Portfolio } from "../lib/content/portfolio";
 import { paletteKey, palettes } from "../lib/themes";
 import "../styles/global.css";
+import "../styles/agent.css";
 
 // https://docs.astro.build/en/basics/layouts/
 interface Props {
   profile: Portfolio["profile"];
-  page: "home" | "case" | "error";
+  page: "home" | "case" | "agent" | "error";
   seo?: Portfolio["profile"]["seo"];
   cover?: Portfolio["profile"]["cover"];
 }
 const { profile, page, seo, cover } = Astro.props;
 const paletteIds = palettes.map(({ id }) => id);
-const title = seo?.title ?? "Страница не найдена — " + profile.name;
+const title =
+  seo?.title ??
+  (page === "agent" ? "Agent Mode" : "Страница не найдена") +
+    " — " +
+    profile.name;
 ---
 
 <!doctype html>
@@ -52,7 +58,7 @@ const title = seo?.title ?? "Страница не найдена — " + profil
       />
     )}
   </head>
-  <body>
+  <body class:list={[page === "agent" && "agent-page"]}>
     <a
       class="skip fixed top-2 left-4 z-10 px-3 py-2"
       href="#content"
@@ -66,5 +72,7 @@ const title = seo?.title ?? "Страница не найдена — " + profil
         <slot />
       </main>
     </div>
+    {page !== "agent" && <AgentLink />}
   </body>
 </html>
+<script src="../scripts/agent-return.ts"></script>
