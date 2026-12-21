@@ -90,11 +90,12 @@
 
 - [x] **3.1 · Зафиксировать среду и зависимости**
   - **Требования** — D04, QA01. **Зависимости** — 2.2 и отдельное указание начать основную разработку.
-  - **Готовность** — Для Node.js 24 LTS и pnpm 10 закреплены совместимые версии утверждённых пакетов, `packageManager` и lock-файл.
+  - **Готовность** — Для Node.js 26 LTS и pnpm 10 закреплены совместимые версии утверждённых пакетов, `packageManager` и lock-файл.
   - **Проверка** — Сверить `node --version` и `pnpm --version`. В чистом окружении выполнить `pnpm install --frozen-lockfile` и проверить неизменность lock-файла.
   - **Файлы** — `.node-version`, `package.json`, `pnpm-lock.yaml`, `.gitignore`.
   - **Результат 20.12.2026** — Node.js 24.24.0, pnpm 10.34.10, Astro 7.5.2, TypeScript 6.0.3, Tailwind CSS 4.3.5, Vitest 5.1.2, Playwright 1.66.1. Версии остальных пакетов закреплены в [манифесте](../package.json). Чистая установка 314 пакетов в отдельном каталоге командой `pnpm install --frozen-lockfile --offline` из локального store прошла, хеш lock-файла совпал. Проверена загрузка Sharp 0.35.6 из зависимостей Astro.
   - **Обновление среды 20.12.2026** — по указанию автора Node.js и pnpm обновлены глобально до закреплённых версий. Зависимости переустановлены с глобальным кешем через `pnpm install --frozen-lockfile --force --prefer-offline`, хеш lock-файла совпал. Локальные копии Node.js и pnpm удалены, браузеры Playwright перенесены в стандартный кеш. Запуск `pnpm dev` вернул HTTP 200. Повторно пройдены линтинг, проверка типов, локальная сборка, 57 тестов Vitest и 66 проверок Playwright в глобальной среде.
+  - **Миграция 21.12.2026** — согласована целевая среда Node.js 26.15.1 LTS и pnpm 10.34.10. Обновлены `engines.node`, `@types/node` до 26.6.12, lock-файл и документация. Lock-файл сформирован pnpm 10.34.10 через `pnpm install --lockfile-only`. По указанию автора повторные тесты и сборки на новой среде отложены. Результаты проверок от 20.12.2026 относятся к прежней среде.
   - **Источники** — [Node.js LTS](https://nodejs.org/en/about/previous-releases), [pnpm 10](https://pnpm.io/10.x/installation), [минимум Node.js для Astro](https://docs.astro.build/en/install-and-setup/#prerequisites), [совместимость Astro Check с TypeScript](https://registry.npmjs.org/@astrojs/check/0.9.12), [миграция Astro 7 и Vite 8](https://docs.astro.build/en/guides/upgrade-to/v7/).
 
 - [x] **3.2 · Настроить статический Astro и стили**
@@ -111,7 +112,7 @@
   - **Проверка** — Выполнить `pnpm run build:local`. Проверить, что `dist/` не меняется. Без публичного адреса или данных `pnpm run build` должен завершиться ошибкой.
   - **Файлы** — `package.json`, `astro.config.ts`, `scripts/build.ts`, `src/lib/site-url.ts`, `.gitignore`.
   - **Результат 20.12.2026** — `pnpm run build:local` создал `dist-local/index.html`, CSS с хешем и два XML-файла sitemap. В каталоге нет материалов `docs/`, служебных настроек и отчётов. Временная строка из `src/content/` с классом Tailwind не появилась в HTML и CSS, каталог исключён из поиска классов. `pnpm run build` вернул код 1 с пустым `SITE_URL` и с допустимым по синтаксису адресом при отсутствии готового контента. `dist/` не создан. В 4.1.3 заменить временный запрет проверкой допуска реальных записей и состава выпуска.
-  - **Источники** — [Astro CLI](https://docs.astro.build/en/reference/cli-reference/), [хук настройки конфигурации](https://docs.astro.build/en/reference/integrations-reference/#astroconfigsetup), [фильтр sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/#filter), [запуск TypeScript в Node.js 24](https://nodejs.org/docs/latest-v24.x/api/typescript.html).
+  - **Источники** — [Astro CLI](https://docs.astro.build/en/reference/cli-reference/), [хук настройки конфигурации](https://docs.astro.build/en/reference/integrations-reference/#astroconfigsetup), [фильтр sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/#filter), [запуск TypeScript в Node.js](https://nodejs.org/api/typescript.html).
 
 - [x] **3.4 · Настроить проверку стиля и модульные тесты**
   - **Требования** — C03, C05. **Зависимости** — 3.3.

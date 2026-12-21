@@ -45,7 +45,7 @@
 
 | Решение | Назначение и обоснование |
 | --- | --- |
-| [Node.js 24 LTS](https://nodejs.org/en/about/previous-releases) и [pnpm 10](https://pnpm.io/10.x/installation) | Одна среда сборки для локальной работы и CI. На компьютере автора используются глобально установленные Node.js 24.24.0 и pnpm 10.34.10. Версии закреплены в `.node-version` и `package.json` |
+| [Node.js 26 LTS](https://nodejs.org/en/about/previous-releases) и [pnpm 10](https://pnpm.io/10.x/installation) | Одна среда сборки для локальной работы и CI. Целевые версии Node.js 26.15.1 и pnpm 10.34.10 закреплены в `.node-version` и `package.json`. Типы Node.js закреплены на версии 26.6.12. Ветка 26 находится в Active LTS и соответствует требованиям Astro 7.5.2 |
 | [Astro 7.5.2](https://registry.npmjs.org/astro/7.5.2) и [TypeScript в строгом режиме](https://docs.astro.build/en/guides/typescript/) | Статическая генерация и типизированные контракты для страниц, данных и браузерных модулей. TypeScript 6.0.3 соответствует диапазону совместимости [@astrojs/check 0.9.12](https://registry.npmjs.org/@astrojs/check/0.9.12) |
 | [Content Collections, Markdown и Zod 4 через Astro](https://docs.astro.build/en/guides/content-collections/) | Одна запись на проект, проверка полей при сборке, общий источник для двух представлений |
 | [Tailwind CSS 4 и @tailwindcss/vite 4](https://tailwindcss.com/docs/installation/framework-guides/astro) | Видимые в разметке правила сетки, отступов, типографики и состояний. CSS-переменные задают цвета. Сложные эффекты и системные предпочтения описываются в CSS |
@@ -155,7 +155,7 @@ dist/                      единственный каталог релизн�
 
 ## Команды и соглашения
 
-Команды выполнять из корня под Node.js 24 с закреплённой версией pnpm. Для разработки и локальной сборки используются записи из `tests/fixtures/content/`. Локальные ссылки на контакты, продукт и резюме открывают примеры из `tests/fixtures/public/`. Релиз использует только согласованные записи из `src/content/` и собственный каталог `public/`.
+Команды выполнять из корня под Node.js 26 с закреплённой версией pnpm. Для разработки и локальной сборки используются записи из `tests/fixtures/content/`. Локальные ссылки на контакты, продукт и резюме открывают примеры из `tests/fixtures/public/`. Релиз использует только согласованные записи из `src/content/` и собственный каталог `public/`.
 
 | Назначение | Команда |
 | --- | --- |
