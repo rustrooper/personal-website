@@ -81,6 +81,7 @@ it("restricts release inputs to approved files", () => {
   for (const project of result.portfolio.projects)
     write("dist" + project.href + "index.html", project.body);
   write("dist/_astro/cover.abcd_123.png");
+  write("dist/_astro/daniil-simonov-portrait.abcd.webp");
   checkOutput(output, result.portfolio);
   write("dist/portfolio.md", "http://127.0.0.1:4321/preview.html");
   expect(() => checkOutput(output, result.portfolio)).toThrow("dist.content");

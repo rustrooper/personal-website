@@ -26,6 +26,10 @@ test("static intro, project order and contacts match the collection", async ({
       closing.ending,
   );
   await expect(title.locator("strong")).toHaveCount(3);
+  await expect(page.locator("#intro a")).toHaveAttribute(
+    "href",
+    profiles[0].data.telegram,
+  );
   const items = page.locator("#projects li");
   const sorted = projects
     .filter(({ data }) => data.status === "published")
@@ -59,6 +63,12 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
       assets.push(request.url());
   });
   await page.goto("/");
+  const portrait = page.locator("#intro img");
+  await expect(portrait).toHaveAttribute("alt", "Портрет Даниила Симонова");
+  await expect(portrait).toBeVisible();
+  await expect
+    .poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
   for (const [width, height] of [
     [320, 568],
     [375, 812],
@@ -80,6 +90,11 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
     ).toBe(width);
     const column = await page.locator("main").boundingBox();
     expect(column?.width).toBe(Math.min(720, width - 48));
+    const photo = await portrait.boundingBox();
+    const diameter = width >= 768 ? 120 : 88;
+    expect(photo?.width).toBe(diameter);
+    expect(photo?.height).toBe(diameter);
+    expect(photo!.x + photo!.width).toBeCloseTo(column!.x + column!.width);
     const fits = await page
       .locator("h1,#projects a, .actions")
       .evaluateAll((nodes) =>
@@ -93,9 +108,21 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
       });
       await expect(page.locator("#intro a")).toHaveText([
         "Написать в Telegram",
-        "Резюме",
       ]);
+      const nav = page.getByRole("navigation");
+      if (width === 375) await nav.getByRole("button").click();
+      await expect(nav.getByRole("link", { name: "Резюме" })).toBeInViewport({
+        ratio: 1,
+      });
+      if (width === 375) await page.keyboard.press("Escape");
     }
   }
-  expect(assets).toEqual([]);
+  expect(assets.length).toBeGreaterThan(0);
+  expect(
+    assets.every((url) =>
+      /^\/_astro\/daniil-simonov-portrait\.[\w-]+\.webp$/.test(
+        new URL(url).pathname,
+      ),
+    ),
+  ).toBe(true);
 });

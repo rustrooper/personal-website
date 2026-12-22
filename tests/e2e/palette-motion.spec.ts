@@ -31,7 +31,7 @@ async function frames(duration: number) {
   const results = [];
   do {
     await new Promise(requestAnimationFrame);
-    const link = style("main a:not(.work)");
+    const link = style("main a:not(.work, .telegram-key)");
     results.push({
       paper: hex(style("body").backgroundColor),
       ink: hex(style("body").color),
@@ -39,6 +39,9 @@ async function frames(duration: number) {
       focus: hex(style("#samples label:has(:checked)").outlineColor),
       link: hex(link.color),
       underline: hex(link.textDecorationColor),
+      plane:
+        document.querySelector(".telegram-key") &&
+        hex(style(".telegram-key path").fill),
       greeting:
         document.querySelector(".greeting") && hex(style(".greeting").color),
       word: document.querySelector(".ending") && hex(style(".ending").color),
@@ -100,6 +103,7 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
           ink: dark ? "f5f5f4" : "2c2c2c",
         });
         if (path === "/") {
+          expect(frame.plane).toBe(focus);
           expect(frame.greeting).toBe(focus);
           expect(frame.word).toBe(focus);
         }
@@ -111,7 +115,20 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
       }
       await page.keyboard.press("ArrowRight");
     }
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(
+      await page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                !(
+                  animation instanceof CSSAnimation &&
+                  animation.animationName === "caret-blink"
+                ),
+            ).length,
+      ),
+    ).toBe(0);
   }
 });
 
@@ -178,5 +195,18 @@ test("@a11y contrast during rapid changes, live scheme and motion preferences", 
     "background-color",
     "rgb(239, 239, 240)",
   );
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  expect(
+    await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (animation) =>
+              !(
+                animation instanceof CSSAnimation &&
+                animation.animationName === "caret-blink"
+              ),
+          ).length,
+    ),
+  ).toBe(0);
 });

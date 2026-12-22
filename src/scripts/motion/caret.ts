@@ -22,7 +22,6 @@ function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
   let timer: number | undefined;
   let paused = readPause();
   let active = false;
-  let reduced = false;
 
   function render(complete: boolean) {
     typed.textContent =
@@ -58,11 +57,8 @@ function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
 
   function refresh() {
     window.clearTimeout(timer);
-    const running = active && !reduced && !paused;
-    slot.toggleAttribute("data-enhanced", !reduced);
+    const running = active && !paused;
     slot.toggleAttribute("data-running", running);
-    typed.hidden = reduced;
-    button.hidden = reduced;
     button.toggleAttribute("data-paused", paused);
     button.setAttribute(
       "aria-label",
@@ -84,11 +80,16 @@ function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
     refresh();
   });
 
-  observeMotion((state) => {
-    active = state.active;
-    reduced = state.reduced;
-    refresh();
-  });
+  slot.setAttribute("data-enhanced", "");
+  typed.hidden = false;
+  button.hidden = false;
+  observeMotion(
+    (state) => {
+      active = state.active;
+      refresh();
+    },
+    { respectReducedMotion: false },
+  );
 }
 
 const slot = document.querySelector<HTMLElement>("[data-typewriter]");

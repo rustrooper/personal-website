@@ -77,10 +77,3 @@
 .caret-pause:is(:hover, :focus-visible) {
   color: var(--ink);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ending[data-running] .typed::after {
-    animation: none;
-    display: none;
-  }
-}

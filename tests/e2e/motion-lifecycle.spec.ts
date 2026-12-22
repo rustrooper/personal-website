@@ -40,8 +40,8 @@ test("five returns and preference changes restore home effects once", async ({
   await page.locator(".caret-pause").press("Enter");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(root).not.toHaveClass(/\blenis\b/);
-  await expect(page.locator(".caret-pause")).toBeHidden();
-  await expect(caret.locator(".original")).toBeVisible();
+  await expect(page.locator(".caret-pause")).toBeVisible();
+  await expect(caret).toHaveAttribute("data-running", "");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(root).toHaveClass(/\blenis\b/);
   await expect(caret).toHaveAttribute("data-running", "");

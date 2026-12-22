@@ -95,10 +95,8 @@ test("pause, reduced motion, visibility and return preserve a complete word", as
   await expect(typed).toHaveText(words[0] + ending);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(button).toBeHidden();
-  await expect(slot.locator(".original")).toBeVisible();
-  await expect(typed).toBeHidden();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(button).toBeVisible();
+  await expect(typed).toBeVisible();
   await expect(button).toHaveAccessibleName("Продолжить анимацию");
 
   await page.goto("/agent/");
@@ -128,6 +126,36 @@ test("pause, reduced motion, visibility and return preserve a complete word", as
   });
   await page.clock.runFor(2300);
   await expect(typed).toHaveText(words[0].slice(0, -1));
+});
+
+test("typing and blinking continue across reduced motion changes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await freezeClock(page);
+  await page.goto("/");
+  const slot = page.locator(".ending");
+  const typed = slot.locator(".typed");
+  await expect(slot).toHaveAttribute("data-running", "");
+  await expect(page.locator(".caret-pause")).toBeVisible();
+  await expect(typed).toHaveText(words[0] + ending);
+  await expect
+    .poll(() =>
+      typed.evaluate((node) => getComputedStyle(node, "::after").animationName),
+    )
+    .toBe("caret-blink");
+  await page.clock.runFor(2300);
+  await expect(typed).toHaveText(words[0].slice(0, -1));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(typed).toHaveText(words[0].slice(0, -1));
+  await page.clock.runFor(55);
+  await expect(typed).toHaveText(words[0].slice(0, -2));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(typed).toHaveText(words[0].slice(0, -2));
+  await page.clock.runFor(55 * (words[0].length - 2) + 220);
+  await expect(typed).toHaveText(words[1][0]);
+  await page.clock.runFor(95 * (words[1].length - 1));
+  await expect(typed).toHaveText(words[1] + ending);
 });
 
 test("without scripts the first word is readable and the pause button is hidden", async ({

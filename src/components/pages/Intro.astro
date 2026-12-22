@@ -1,18 +1,33 @@
 ---
+import { Image } from "astro:assets";
+import portrait from "../../assets/daniil-simonov-portrait.jpg";
 import Icon from "./Icon.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
 import "../../styles/caret.css";
 type Props = Pick<Portfolio, "profile">;
 const { profile } = Astro.props;
 const { name, role, city, intro, closing } = profile;
+const telegramLabel = "Написать в Telegram";
 ---
 
 <section id="intro">
   <div data-section-content>
+    <Image
+      class="portrait"
+      src={portrait}
+      alt="Портрет Даниила Симонова"
+      width={240}
+      height={240}
+      widths={[176, 240]}
+      sizes="(min-width: 768px) 120px, 88px"
+      loading="eager"
+      decoding="async"
+    />
     <h1>
       <strong class="greeting">Привет</strong>, Я{" "}
       <strong>{name.split(" ")[0]}</strong>, {role} {/* prettier-ignore */}
-      <span class="place">из <Icon name="city" />{city}.</span> {intro}{" "}
+      <span class="place">из <Icon name="city" />{city}.</span> {intro}
+      <br />
       <strong>
         {closing.prefix}{" "}
         <span
@@ -25,21 +40,33 @@ const { name, role, city, intro, closing } = profile;
           {closing.words.map((word) => (
             <span data-reserve={word + closing.ending} aria-hidden="true" />
           ))}
-          <span class="typed" aria-hidden="true" hidden></span>
+          <span class="typed" aria-hidden="true" hidden />
         </span>
       </strong>
     </h1>
     <div class="actions">
-      <a href={profile.telegram} tabindex="0">
+      <a
+        class="telegram-key"
+        href={profile.telegram}
+        aria-label={telegramLabel}
+        tabindex="0"
+      >
         <span class="action-label">
-          <Icon name="telegram" />
-          Написать в Telegram
-        </span>
-      </a>
-      <a href={profile.resume} tabindex="0">
-        <span class="action-label">
-          <Icon name="hh" />
-          Резюме
+          <span class="key-text" aria-hidden="true">
+            {telegramLabel.split(" ").map((word, index) => (
+              <>
+                {index > 0 && " "}
+                <span class="word">
+                  {Array.from(word, (letter) => (
+                    <span>{letter}</span>
+                  ))}
+                </span>
+              </>
+            ))}
+          </span>
+          <span class="key-icon">
+            <Icon name="telegram" />
+          </span>
         </span>
       </a>
       <button
@@ -52,6 +79,16 @@ const { name, role, city, intro, closing } = profile;
   </div>
 </section>
 <style>
+  .portrait {
+    float: right;
+    width: 88px;
+    height: auto;
+    margin-inline-start: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    padding: 3px;
+  }
   .place {
     display: inline-block;
     max-width: 100%;
@@ -60,7 +97,119 @@ const { name, role, city, intro, closing } = profile;
   .ending {
     color: var(--accent);
   }
+  .actions {
+    row-gap: 6px;
+  }
+  .telegram-key {
+    --depth: 3px;
+    max-width: 100%;
+    padding-bottom: var(--depth);
+    text-decoration: none;
+  }
+  .action-label {
+    min-height: var(--target);
+    gap: 0.6em;
+    padding: 0.36em 0.64em;
+    border: 2px solid;
+    border-radius: 8px;
+    box-shadow: 0 var(--depth) currentColor;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+  .key-icon {
+    display: grid;
+    padding-inline-start: 0.6em;
+    border-inline-start: 1px solid var(--line);
+    color: var(--accent);
+  }
+  .telegram-key:active:hover .action-label {
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .telegram-key:is(:hover, :focus-visible) .action-label {
+      animation: key-press 380ms ease;
+    }
+    .telegram-key:active:hover .action-label {
+      animation: none;
+      transform: translateY(var(--depth));
+    }
+  }
+  @keyframes key-press {
+    50% {
+      transform: translateY(var(--depth));
+      box-shadow: 0 0 currentColor;
+    }
+  }
+  .key-text span {
+    display: inline-block;
+  }
+  .word {
+    max-width: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .word span {
+      --phase: 0;
+      --offset: -35% 20%;
+    }
+    .word span:nth-child(even) {
+      --phase: 2;
+      --offset: 40% -30%;
+    }
+    .word span:nth-child(3n) {
+      --phase: 1;
+      --offset: 25% 45%;
+    }
+    .word span:nth-child(5n) {
+      --phase: 3;
+      --offset: -20% -40%;
+    }
+    /* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/random */
+    @supports (order: random(--flash element-scoped, 0, 3, 1)) {
+      .key-text .word span {
+        /* Reuse the same phase for this letter's delay and iteration count. */
+        --phase: random(--flash element-scoped, 0, 3, 1);
+        --offset: random(-50%, 50%) random(-50%, 50%);
+      }
+    }
+    .telegram-key:is(:hover, :focus-visible) .word span {
+      /* Start on different colors, but finish every letter at 400ms. */
+      animation:
+        letter-jump 100ms cubic-bezier(0.16, 1, 0.3, 1) 4,
+        letter-flash 400ms step-end calc(-100ms * var(--phase))
+          calc(1 + var(--phase) / 4);
+    }
+  }
+  @keyframes letter-jump {
+    from {
+      translate: var(--offset);
+    }
+  }
+  @keyframes letter-flash {
+    0% {
+      color: light-dark(#00646b, #0ff);
+    }
+    25% {
+      color: transparent;
+    }
+    50% {
+      color: light-dark(#ac0087, #f0f);
+    }
+    75% {
+      color: light-dark(var(--ink), #fff);
+    }
+  }
+  @media (width < 360px) {
+    .telegram-key {
+      font-size: 0.92em;
+    }
+  }
   @media (width >= 768px) {
+    .portrait {
+      width: 120px;
+      margin-inline-start: 20px;
+      margin-bottom: 0;
+    }
     h1 {
       text-wrap: balance;
     }

@@ -21,7 +21,7 @@ const { name, slug } = Astro.props;
   )}
   {name === "telegram" && (
     <path
-      fill="#268fce"
+      fill="currentColor"
       d="M2 10 21 3q2-1 1 2l-3 15q-.3 1.5-2 .4L9 15l8-8-10 7-5-2q-2-1 0-2"
     />
   )}
@@ -94,7 +94,10 @@ const { name, slug } = Astro.props;
   .city {
     margin-right: 0.18em;
   }
-  .telegram,
+  .telegram {
+    width: 1.06em;
+    height: 1.06em;
+  }
   .hh {
     width: 1.05em;
     height: 1.05em;

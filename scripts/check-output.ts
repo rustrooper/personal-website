@@ -13,8 +13,9 @@ export function checkOutput(dir: URL, portfolio: Portfolio) {
     "agent/index.html",
     "portfolio.md",
   ]);
+  // The portrait is a static layout asset approved for the homepage.
   // Astro may emit both the original SVG and an optimised variant.
-  const imageNames = new Set<string>();
+  const imageNames = new Set<string>(["daniil-simonov-portrait"]);
   const allowImage = (src?: string) => {
     if (src) imageNames.add(parse(src).name);
   };

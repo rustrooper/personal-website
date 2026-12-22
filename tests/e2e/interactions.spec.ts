@@ -18,7 +18,8 @@ test("monogram press and standard links respond without changing layout", async 
   await expect
     .poll(async () => (await mark.boundingBox())!.y)
     .toBeCloseTo(original!.y, 0);
-  const link = page.locator("#intro .actions a").first();
+  const link = page.locator("#contacts p a");
+  await link.scrollIntoViewIfNeeded();
   const bounds = await link.boundingBox();
   await link.focus();
   await expect(link).toHaveCSS("transition-duration", "0.15s");
@@ -28,6 +29,62 @@ test("monogram press and standard links respond without changing layout", async 
   await page.mouse.down();
   expect(await mark.boundingBox()).toEqual(original);
   await page.mouse.move(150, 100);
+  await page.mouse.up();
+});
+
+test("Telegram key presses once without moving its link or the pause button", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Написать в Telegram" });
+  const key = link.locator(".action-label");
+  const letter = key.locator(".word span").first();
+  const pause = page.locator(".caret-pause");
+  const ink = await link.evaluate((node) => getComputedStyle(node).color);
+  const target = await link.boundingBox();
+  const initial = await key.boundingBox();
+  const neighbor = await pause.boundingBox();
+
+  await link.hover();
+  await expect(key).toHaveCSS("animation-duration", "0.38s");
+  await expect(key).toHaveCSS("animation-iteration-count", "1");
+  await expect(letter).toHaveCSS("animation-duration", "0.1s, 0.4s");
+  await expect(link).toHaveAccessibleName("Написать в Telegram");
+  await expect
+    .poll(() =>
+      key.locator(".word span").evaluateAll(
+        (letters, ink) =>
+          letters.every((node) => {
+            const style = getComputedStyle(node);
+            return style.translate === "none" && style.color === ink;
+          }),
+        ink,
+      ),
+    )
+    .toBe(true);
+  await page.mouse.down();
+  await expect(key).toHaveCSS("box-shadow", "none");
+  expect((await key.boundingBox())!.y - initial!.y).toBeCloseTo(3);
+  expect(await link.boundingBox()).toEqual(target);
+  expect(await pause.boundingBox()).toEqual(neighbor);
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await expect(key).not.toHaveCSS("box-shadow", "none");
+  expect(await key.boundingBox()).toEqual(initial);
+
+  await pause.press("Shift+Tab");
+  await expect(link).toBeFocused();
+  await expect(key).toHaveCSS("outline-style", "solid");
+  await expect(key).toHaveCSS("animation-duration", "0.38s");
+  await expect(letter).toHaveCSS("animation-duration", "0.1s, 0.4s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await link.hover();
+  await expect(key).toHaveCSS("animation-name", "none");
+  await expect(letter).toHaveCSS("animation-name", "none");
+  await page.mouse.down();
+  expect(await key.boundingBox()).toEqual(initial);
+  await page.mouse.move(0, 0);
   await page.mouse.up();
 });
 
@@ -162,8 +219,17 @@ test("project link border animates on hover and keyboard focus without moving th
   await expect(page).toHaveURL(href!);
 });
 
-test.describe("project links on touch screens", () => {
+test.describe("links on touch screens", () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+
+  test("opens Telegram with one tap on the plane", async ({ page }, info) => {
+    test.skip(!info.config.metadata.local, "Local Telegram preview");
+    await page.goto("/");
+    const link = page.getByRole("link", { name: "Написать в Telegram" });
+    const href = await link.getAttribute("href");
+    await link.locator("svg").tap();
+    await expect(page).toHaveURL(href!);
+  });
 
   test("opens the case with one tap", async ({ page }) => {
     await page.goto("/");
