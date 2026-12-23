@@ -45,6 +45,24 @@ test("static intro, project order and contacts match the collection", async ({
     await expect(item).toHaveText(data.title + " " + data.summary);
     expect(html).toContain(data.summary);
   }
+  const groups = profiles[0].data.technologyGroups ?? [];
+  const technologies = page.locator("#technologies");
+  await expect(technologies).toHaveCount(groups.length ? 1 : 0);
+  if (groups.length) {
+    await expect(technologies.getByRole("heading")).toHaveText(
+      "С чем я работаю",
+    );
+    const rows = technologies.locator("dl > div");
+    await expect(rows).toHaveCount(groups.length);
+    for (const [index, { label, items }] of groups.entries()) {
+      await expect(rows.nth(index).locator("dt")).toHaveText(label);
+      await expect(rows.nth(index).locator("dd")).toHaveText(items.join(", "));
+    }
+    await expect(technologies.locator("a, button, [tabindex]")).toHaveCount(0);
+    expect(html).toContain("С чем я работаю");
+  } else {
+    expect(html).not.toContain("С чем я работаю");
+  }
   await expect(page.locator("#contacts p")).toHaveText(
     contacts.before + " " + contacts.link + contacts.after,
   );
@@ -96,7 +114,7 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
     expect(photo?.height).toBe(diameter);
     expect(photo!.x + photo!.width).toBeCloseTo(column!.x + column!.width);
     const fits = await page
-      .locator("h1,#projects a, .actions")
+      .locator("h1,#projects a, .actions, #technologies dt, #technologies dd")
       .evaluateAll((nodes) =>
         nodes.every((el) => el.scrollWidth <= el.clientWidth + 1),
       );
@@ -125,4 +143,65 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
       ),
     ),
   ).toBe(true);
+});
+
+test("technology rows reveal only decorative icons without moving text", async ({
+  page,
+}, info) => {
+  test.skip(
+    !info.config.metadata.local ||
+      !fixtures().profiles[0].data.technologyGroups?.length,
+    "Local technology groups",
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const row = page.locator("#technologies dl > div").first();
+  const icons = row.locator(".technology-icons");
+  const text = row.locator("dd > span").first();
+  await row.scrollIntoViewIfNeeded();
+  await expect(icons).toHaveCSS("opacity", "0");
+  await expect(icons).toHaveCSS("transition-duration", "0.15s");
+  const before = await text.boundingBox();
+  const background = await row.evaluate(
+    (el) => getComputedStyle(el).backgroundColor,
+  );
+  await row.hover();
+  await expect(icons).toHaveCSS("opacity", "1");
+  await expect(row).not.toHaveCSS("background-color", background);
+  expect(await text.boundingBox()).toEqual(before);
+  for (const icon of await icons.locator("svg").all()) {
+    await expect(icon).toHaveAttribute("aria-hidden", "true");
+    const box = await icon.boundingBox();
+    expect(box?.width).toBe(16);
+    expect(box?.height).toBe(16);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(icons).toHaveCSS("transition-duration", "0s");
+  await page.mouse.move(0, 0);
+  await expect(icons).toHaveCSS("opacity", "0");
+  await page.setViewportSize({ width: 767, height: 1024 });
+  await row.hover();
+  await expect(icons).toHaveCSS("display", "none");
+  await expect(row).toHaveCSS("background-color", background);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await row.hover();
+  await expect(icons).toHaveCSS("opacity", "1");
+});
+
+test.describe("technology list on touch", () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+
+  test("touch leaves only text", async ({ page }, info) => {
+    test.skip(
+      !info.config.metadata.local ||
+        !fixtures().profiles[0].data.technologyGroups?.length,
+      "Local technology groups",
+    );
+    await page.goto("/");
+    const row = page.locator("#technologies dl > div").first();
+    await row.tap();
+    await expect(row.locator(".technology-icons")).toHaveCSS("display", "none");
+    await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
 });

@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { createAxeBuilder } from "./axe.ts";
+import { fixtures } from "../fixtures/portfolio.ts";
+import { readFileSync } from "node:fs";
+import { parseFrontmatter } from "astro/markdown";
+import { profileSchema } from "../../src/lib/content/schema.ts";
 
 test.describe("static portfolio", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
@@ -7,14 +11,31 @@ test.describe("static portfolio", () => {
     page,
     baseURL,
     request,
-  }) => {
+  }, info) => {
     const origin = new URL(baseURL!).origin;
     const externalRequests: string[] = [];
     page.on("request", (r) => {
       if (new URL(r.url()).origin !== origin) externalRequests.push(r.url());
     });
     await page.goto("/");
-    await expect(page.locator("main > section")).toHaveCount(3);
+    const profile = info.config.metadata.local
+      ? fixtures().profiles[0].data
+      : profileSchema.parse(
+          parseFrontmatter(
+            readFileSync(
+              new URL("../../src/content/profile/profile.md", import.meta.url),
+              "utf8",
+            ),
+          ).frontmatter,
+        );
+    const ids = await page
+      .locator("main > section")
+      .evaluateAll((sections) => sections.map(({ id }) => id));
+    expect(ids).toEqual(
+      profile.technologyGroups?.length
+        ? ["intro", "projects", "technologies", "contacts"]
+        : ["intro", "projects", "contacts"],
+    );
     const links = page.locator("#projects a");
     const projects = await links.evaluateAll((nodes) =>
       nodes.map((node) => ({

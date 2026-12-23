@@ -6,6 +6,19 @@ role: фронтенд-разработчик
 positioning: Senior Frontend Engineer
 city: Петербурга
 intro: Люблю делать интерфейсы, которыми удобно пользоваться и на которые приятно смотреть.
+technologyGroups:
+  - label: Языки
+    items: [JavaScript, TypeScript]
+  - label: Интерфейсы
+    items: [React, HTML, CSS, Emotion]
+  - label: Данные
+    items: [Redux Toolkit, RTK Query]
+  - label: Формы
+    items: [React Hook Form]
+  - label: Тестирование
+    items: [Vitest, Playwright]
+  - label: Инструменты
+    items: [Git, Vite, Figma]
 closing:
   prefix: Давай вместе сделаем что-нибудь
   words:

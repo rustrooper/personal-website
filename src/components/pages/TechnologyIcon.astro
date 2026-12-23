@@ -1,0 +1,67 @@
+---
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const paths: Record<string, string> = {
+  javascript:
+    "M2 2h20v20H2zM12 9h-2v7c0 1-1 1-2 0l-1 2c2 2 5 1 5-2zm7 2c-2-3-7-2-6 2 0 2 4 2 4 3s-2 2-3 0l-1 2c3 3 8 0 6-3-1-2-4-2-4-3 0-1 2-1 3 0z",
+  typescript:
+    "M2 2h20v20H2zM5 10v2h3v7h2v-7h3v-2zm14 1c-2-3-7-2-6 2 0 2 4 2 4 3s-2 2-3 0l-1 2c3 3 8 0 6-3-1-2-4-2-4-3 0-1 2-1 3 0z",
+  html: "M3 2h18l-2 18-7 2-7-2zm4 4 .5 7H14l-.3 3-1.7.5-2-.5-.2-2H8l.4 4 3.6 1 4-1 1-7H9.4l-.2-3H17l.2-2z",
+  css: "M3 2h18l-2 18-7 2-7-2zm4 4 .2 2h9l-.2 3H8l.2 2H15l-.3 3-2.7.5-2-.5-.2-2H8l.4 4 3.6 1 4.7-1L18 6z",
+  vite: "M2 4l10 18L22 4l-10 2zm12-3-7 12h5l-1 6 7-12h-5z",
+  vitest: "M2 12l3-3 7 7 7-7 3 3-10 10zm12-11-6 9h4l-1 5 7-10h-5z",
+  git: "M10.6 2.6a2 2 0 012.8 0l8 8a2 2 0 010 2.8l-8 8a2 2 0 01-2.8 0l-8-8a2 2 0 010-2.8l5-5 2.7 2.7A2 2 0 0011 12v4a2 2 0 102 0v-4l2.2 2.2a2 2 0 101.4-1.4l-3.3-3.3A2 2 0 0011.7 7L9 4.3z",
+  figma:
+    "M8 1h8a4.5 4.5 0 010 9A4.5 4.5 0 1112 18v1a4 4 0 11-7-3.5A4.5 4.5 0 015 9a4.5 4.5 0 013-8zm4 2v5h4a2.5 2.5 0 000-5zM8 3a2.5 2.5 0 000 5h2V3zm0 7a2.5 2.5 0 000 5h2v-5zm0 7a2 2 0 102 2v-2zm8-5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z",
+  playwright:
+    "M1 3c4 2 7 2 11 0v7c-1 5-4 7-6 7-3-1-5-4-5-8zm2 5c1-1 2-1 3 0-1-3-3-3-3 0zm5 0c1-1 2-1 3 0-1-3-3-3-3 0zm-5 3c1 4 6 4 7 0-3 2-4 2-7 0zm10-3c3 0 6-1 10-3v8c0 5-3 9-6 9-3-1-5-4-6-7l2-4zm0 6c2 1 4 0 4-2-2 1-3 1-4 2zm6-2c2 1 3 0 3-2-2 1-2 1-3 2zm-5 6c2-2 4-2 6-2-3-2-5-1-6 2z",
+};
+const key = name.toLowerCase();
+const path = Object.hasOwn(paths, key) ? paths[key] : undefined;
+---
+
+{path && (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <path d={path} fill="currentColor" fill-rule="evenodd" />
+  </svg>
+)}
+{key === "react" && (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <ellipse cx="12" cy="12" rx="11" ry="4.3" />
+      <ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(60 12 12)" />
+      <ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(120 12 12)" />
+    </g>
+    <circle cx="12" cy="12" r="2" fill="currentColor" />
+  </svg>
+)}
+{key === "redux toolkit" && (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <path
+      d="M7 16C-1 7 11 0 17 7M15 10c12-1 9 13-1 11M11 16C6 27-4 17 4 11"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <circle cx="7" cy="16" r="2" fill="currentColor" />
+    <circle cx="15" cy="10" r="2" fill="currentColor" />
+    <circle cx="11" cy="16" r="2" fill="currentColor" />
+  </svg>
+)}
+{key === "react hook form" && (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="3" y="5" width="18" height="17" rx="2" />
+      <path d="M8 2v6m8-6v6M7 13l1.5 1.5L11 12m3 2h3M7 18l1.5 1.5L11 17m3 2h3" />
+    </g>
+  </svg>
+)}

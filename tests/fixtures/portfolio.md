@@ -42,6 +42,15 @@
 
 [Продукт](http://127.0.0.1:4321/preview.html#calendar)
 
+## С чем я работаю
+
+- **Языки** — JavaScript, TypeScript
+- **Интерфейсы** — React, HTML, CSS, Emotion
+- **Данные** — Redux Toolkit, RTK Query
+- **Формы** — React Hook Form
+- **Тестирование** — Vitest, Playwright
+- **Инструменты** — Git, Vite, Figma
+
 ## Контакты
 
 Если ищете фронтенд-разработчика в команду, [напишите мне в Telegram](http://127.0.0.1:4321/preview.html#telegram). Буду рад узнать, что вы делаете и за что предстоит отвечать.

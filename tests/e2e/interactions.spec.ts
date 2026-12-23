@@ -39,53 +39,68 @@ test("Telegram key presses once without moving its link or the pause button", as
   await page.goto("/");
   const link = page.getByRole("link", { name: "Написать в Telegram" });
   const key = link.locator(".action-label");
-  const letter = key.locator(".word span").first();
+  const icon = key.locator(".key-icon");
   const pause = page.locator(".caret-pause");
-  const ink = await link.evaluate((node) => getComputedStyle(node).color);
   const target = await link.boundingBox();
   const initial = await key.boundingBox();
   const neighbor = await pause.boundingBox();
+  const iconStyle = (property: string) =>
+    icon.evaluate(
+      (node, property) =>
+        getComputedStyle(node, "::after").getPropertyValue(property),
+      property,
+    );
+  async function expectRainbow() {
+    await expect(key).toHaveCSS("animation-name", "key-press, rainbow-slide");
+    await expect(key).toHaveCSS("animation-duration", "0.38s, 0.6s");
+    await expect.poll(() => iconStyle("animation-name")).toBe("rainbow-slide");
+    await expect.poll(() => iconStyle("animation-duration")).toBe("0.6s");
+    await expect.poll(() => iconStyle("mask-image")).not.toBe("none");
+  }
+  async function expectRainbowRestored() {
+    await expect
+      .poll(() =>
+        key.evaluate((node) => node.getAnimations({ subtree: true }).length),
+      )
+      .toBe(0);
+    await expect(key).toHaveCSS("background-position", "100% 0px");
+    await expect.poll(() => iconStyle("background-position")).toBe("100% 0px");
+  }
+  async function pressAndCancel() {
+    // Leave the stable hit area by two pixels to avoid starting a link drag.
+    const x = target!.x + target!.width / 2;
+    const bottom = target!.y + target!.height;
+    await page.mouse.move(x, bottom - 1);
+    await page.mouse.down();
+    await expect(key).toHaveCSS("box-shadow", "none");
+    expect((await key.boundingBox())!.y - initial!.y).toBeCloseTo(3);
+    expect(await link.boundingBox()).toEqual(target);
+    expect(await pause.boundingBox()).toEqual(neighbor);
+    await page.mouse.move(x, bottom + 1);
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await expect(key).not.toHaveCSS("box-shadow", "none");
+    await expect.poll(() => key.boundingBox()).toEqual(initial);
+  }
 
   await link.hover();
-  await expect(key).toHaveCSS("animation-duration", "0.38s");
-  await expect(key).toHaveCSS("animation-iteration-count", "1");
-  await expect(letter).toHaveCSS("animation-duration", "0.1s, 0.4s");
+  await expectRainbow();
+  await expect(key).toHaveCSS("animation-iteration-count", "1, 1");
   await expect(link).toHaveAccessibleName("Написать в Telegram");
-  await expect
-    .poll(() =>
-      key.locator(".word span").evaluateAll(
-        (letters, ink) =>
-          letters.every((node) => {
-            const style = getComputedStyle(node);
-            return style.translate === "none" && style.color === ink;
-          }),
-        ink,
-      ),
-    )
-    .toBe(true);
-  await page.mouse.down();
-  await expect(key).toHaveCSS("box-shadow", "none");
-  expect((await key.boundingBox())!.y - initial!.y).toBeCloseTo(3);
-  expect(await link.boundingBox()).toEqual(target);
-  expect(await pause.boundingBox()).toEqual(neighbor);
-  await page.mouse.move(0, 0);
-  await page.mouse.up();
-  await expect(key).not.toHaveCSS("box-shadow", "none");
-  expect(await key.boundingBox()).toEqual(initial);
+  await expectRainbowRestored();
+  await pressAndCancel();
 
   await pause.press("Shift+Tab");
   await expect(link).toBeFocused();
   await expect(key).toHaveCSS("outline-style", "solid");
-  await expect(key).toHaveCSS("animation-duration", "0.38s");
-  await expect(letter).toHaveCSS("animation-duration", "0.1s, 0.4s");
+  await expectRainbow();
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await expectRainbow();
+  await pause.focus();
   await link.hover();
-  await expect(key).toHaveCSS("animation-name", "none");
-  await expect(letter).toHaveCSS("animation-name", "none");
-  await page.mouse.down();
-  expect(await key.boundingBox()).toEqual(initial);
-  await page.mouse.move(0, 0);
-  await page.mouse.up();
+  await expectRainbow();
+  await expectRainbowRestored();
+  await pressAndCancel();
 });
 
 test("project link border animates on hover and keyboard focus without moving the list", async ({
@@ -227,7 +242,7 @@ test.describe("links on touch screens", () => {
     await page.goto("/");
     const link = page.getByRole("link", { name: "Написать в Telegram" });
     const href = await link.getAttribute("href");
-    await link.locator("svg").tap();
+    await link.locator(".key-icon").tap();
     await expect(page).toHaveURL(href!);
   });
 

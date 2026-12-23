@@ -41,7 +41,12 @@ async function frames(duration: number) {
       underline: hex(link.textDecorationColor),
       plane:
         document.querySelector(".telegram-key") &&
-        hex(style(".telegram-key path").fill),
+        hex(
+          getComputedStyle(
+            document.querySelector(".telegram-key .key-icon")!,
+            "::after",
+          ).backgroundColor,
+        ),
       greeting:
         document.querySelector(".greeting") && hex(style(".greeting").color),
       word: document.querySelector(".ending") && hex(style(".ending").color),
@@ -72,7 +77,7 @@ function checkContrast({
     const b = luminance(value);
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     expect(ratio, name + " #" + value + " on #" + paper).toBeGreaterThanOrEqual(
-      name === "focus" || name === "underline" ? 3 : 4.5,
+      ["focus", "underline", "plane"].includes(name) ? 3 : 4.5,
     );
   }
 }
@@ -103,7 +108,7 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
           ink: dark ? "f5f5f4" : "2c2c2c",
         });
         if (path === "/") {
-          expect(frame.plane).toBe(focus);
+          expect(frame.plane).toBe("268fce");
           expect(frame.greeting).toBe(focus);
           expect(frame.word).toBe(focus);
         }

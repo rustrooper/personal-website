@@ -34,6 +34,28 @@ export const profileSchema = z.strictObject({
   positioning: text,
   city: text,
   intro: text,
+  technologyGroups: z
+    .array(
+      z.strictObject({
+        label: text,
+        items: z
+          .array(text)
+          .min(1)
+          .refine(
+            (items) =>
+              new Set(items.map((item) => item.toLowerCase())).size ===
+              items.length,
+            "List each technology once per group.",
+          ),
+      }),
+    )
+    .refine(
+      (groups) =>
+        new Set(groups.map(({ label }) => label.toLowerCase())).size ===
+        groups.length,
+      "List each technology group once.",
+    )
+    .optional(),
   closing: z.strictObject({
     prefix: text,
     words: z.array(text).min(1),

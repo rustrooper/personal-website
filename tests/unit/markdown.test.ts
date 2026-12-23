@@ -55,3 +55,39 @@ it("preserves inline Markdown, escapes plain-text fields and excludes drafts", (
     /DRAFT_ONLY|Каталог реагентов|Схема редактирования|\r/,
   );
 });
+
+it.each([{ technologyGroups: undefined }, { technologyGroups: [] }])(
+  "preserves the previous document without technology groups (%j)",
+  ({ technologyGroups }) => {
+    const { profiles, projects } = fixtures();
+    profiles[0].data.technologyGroups = technologyGroups;
+    const expected = readFileSync(
+      new URL("../fixtures/portfolio.md", import.meta.url),
+      "utf8",
+    ).replace(/## С чем я работаю\n\n[\s\S]*?(?=## Контакты)/, "");
+    expect(
+      renderPortfolioMarkdown(
+        selectPortfolio(profiles, projects, "local"),
+        LOCAL_SITE_URL,
+      ),
+    ).toBe(expected);
+  },
+);
+
+it("keeps group and item order and escapes technology list labels and names", () => {
+  const { profiles, projects } = fixtures();
+  profiles[0].data.technologyGroups = [
+    { label: "B *[UI]", items: ["Z_", "A`&amp;"] },
+    { label: "A", items: ["**React**", "C#"] },
+  ];
+  const result = renderPortfolioMarkdown(
+    selectPortfolio(profiles, projects, "local"),
+    LOCAL_SITE_URL,
+  );
+  expect(result).toContain(
+    "## С чем я работаю\n\n- **B \\*\\[UI\\]** — Z\\_, A\\`\\&amp;\n- **A** — \\*\\*React\\*\\*, C#\n\n## Контакты",
+  );
+  expect(result.indexOf("## С чем я работаю")).toBeGreaterThan(
+    result.lastIndexOf("**Технологии**"),
+  );
+});

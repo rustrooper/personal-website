@@ -1,0 +1,98 @@
+---
+import TechnologyIcon from "./TechnologyIcon.astro";
+import type { Profile } from "../../lib/content/schema";
+
+interface Props {
+  groups: Profile["technologyGroups"];
+}
+const { groups } = Astro.props;
+---
+
+{groups?.length ? (
+  <section id="technologies">
+    <div data-section-content>
+      <h2>С чем я работаю</h2>
+      <dl>
+        {groups.map(({ label, items }) => (
+          <div class="technology-row">
+            <dt>{label}</dt>
+            <dd>
+              <span>{items.join(", ")}</span>
+              <span class="technology-icons" aria-hidden="true">
+                {items.map((name) => (
+                  <TechnologyIcon name={name} />
+                ))}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+) : null}
+
+<style>
+  dl {
+    display: grid;
+    gap: 16px;
+  }
+  .technology-row {
+    display: grid;
+    gap: 4px;
+  }
+  dt {
+    color: var(--muted);
+    font: 400 var(--note)/1.5 var(--sans);
+    letter-spacing: -0.01em;
+  }
+  dd {
+    min-width: 0;
+    color: var(--ink);
+    font: 400 var(--tools-size)/1.5 var(--mono);
+    letter-spacing: 0;
+  }
+  .technology-icons {
+    display: none;
+  }
+  @media (width >= 768px) {
+    .technology-row {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 24px;
+    }
+  }
+  @media (width >= 768px) and (hover: hover) and (pointer: fine) {
+    dd {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    dd > span:first-child {
+      min-width: 0;
+    }
+    .technology-icons {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      max-width: 30%;
+      justify-content: flex-end;
+      gap: 8px;
+      opacity: 0;
+    }
+    .technology-icons:not(:has(svg)) {
+      display: none;
+    }
+    .technology-row:hover {
+      background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+    }
+    .technology-row:hover .technology-icons {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .technology-icons {
+        transition: opacity 150ms ease;
+      }
+    }
+  }
+</style>

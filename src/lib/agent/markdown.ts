@@ -44,6 +44,18 @@ export function renderPortfolioMarkdown(
     if (project.productUrl) blocks.push(link("Продукт", project.productUrl));
   }
 
+  if (profile.technologyGroups?.length) {
+    blocks.push(
+      "## С чем я работаю",
+      profile.technologyGroups
+        .map(
+          ({ label, items }) =>
+            `- **${plain(label)}** — ${items.map(plain).join(", ")}`,
+        )
+        .join("\n"),
+    );
+  }
+
   const { contacts } = profile;
   blocks.push(
     "## Контакты",

@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import Intro from "../components/pages/Intro.astro";
 import ProjectList from "../components/pages/ProjectList.astro";
+import TechnologyList from "../components/pages/TechnologyList.astro";
 import Contacts from "../components/pages/Contacts.astro";
 import { getPortfolio } from "../lib/content/portfolio";
 import "lenis/dist/lenis.css";
@@ -13,6 +14,7 @@ const { profile, projects } = await getPortfolio();
 <SiteLayout profile={profile} page="home" seo={profile.seo}>
   <Intro profile={profile} />
   <ProjectList projects={projects} />
+  <TechnologyList groups={profile.technologyGroups} />
   <Contacts profile={profile} />
 </SiteLayout>
 <script src="../scripts/return-to-project.ts"></script>
