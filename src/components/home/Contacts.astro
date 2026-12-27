@@ -1,11 +1,20 @@
 ---
+import Icon from "../ui/Icon.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
+
 type Props = Pick<Portfolio, "profile">;
 const { profile } = Astro.props;
 const {
   contacts: { before, link, after },
   telegram,
+  email,
+  github,
 } = profile;
+
+function username(url: string) {
+  return URL.parse(url)?.pathname.split("/").filter(Boolean)[0];
+}
+const telegramName = username(telegram);
 ---
 
 <section id="contacts">
@@ -13,13 +22,181 @@ const {
     <h2>Контакты</h2>
     {/* prettier-ignore */}
     <p>{before} <a href={telegram} tabindex="0">{link}</a>{after}</p>
-    <div class="actions">
-      <a href={profile.github} tabindex="0">
-        <span class="action-label">GitHub</span>
+    <div class="contact-list">
+      <a class="contact-row" href={telegram} tabindex="0">
+        <span class="telegram-icon" aria-hidden="true"></span>
+        <strong>Telegram</strong>
+        <span class="address">{telegramName && "@" + telegramName}</span>
+        <Icon name="arrow" />
       </a>
-      <a href={profile.resume} tabindex="0">
-        <span class="action-label">Резюме</span>
+      {email && (
+        <div class="email">
+          <a class="contact-row" href={`mailto:${email}`} tabindex="0">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4.25" width="20" height="15.5" rx="3" />
+              <path d="m3 6 9 7 9-7" />
+            </svg>
+            <strong>Почта</strong>
+            <span class="address">{email}</span>
+          </a>
+          <button
+            type="button"
+            hidden
+            title="Скопировать адрес"
+            aria-label={`Скопировать адрес почты ${email}`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <g class="copy">
+                <rect x="8" y="8" width="13" height="13" rx="2.5" />
+                <path d="M16 5V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H5" />
+              </g>
+              <path class="check" d="m4 12 5 5L20 6" />
+            </svg>
+          </button>
+          <span role="status"></span>
+        </div>
+      )}
+      <a class="contact-row" href={github} tabindex="0">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .7A11.55 11.55 0 0 0 8.3 23.2c.6.1.8-.2.8-.6v-2.2c-3.3.8-4-1.3-4-1.3-.6-1.3-1.4-1.6-1.4-1.6-1.1-.7 0-.7 0-.7 1.2.1 1.9 1.3 1.9 1.3 1 1.7 2.7 1.2 3.5.9.1-.7.4-1.2.8-1.5-2.7-.3-5.4-1.3-5.4-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 5.9 0c2.3-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.4 5.7.5.4.8 1.1.8 2.1v3c0 .4.2.7.8.6A11.55 11.55 0 0 0 12 .7Z" />
+        </svg>
+        <strong>GitHub</strong>
+        <span class="address">{username(github)}</span>
+        <Icon name="arrow" />
       </a>
     </div>
   </div>
 </section>
+<script src="../../scripts/copy-email.ts"></script>
+
+<style>
+  p a {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .contact-list {
+    margin-top: 14px;
+    font-size: var(--action-size);
+    letter-spacing: -0.02em;
+  }
+  .contact-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) 20px;
+    grid-template-areas: "icon label action" "icon address action";
+    column-gap: 12px;
+    align-content: center;
+    align-items: center;
+    min-height: 72px;
+    padding-block: 6px;
+    text-decoration: none;
+  }
+  .contact-list > * + * {
+    border-top: 1px solid var(--line);
+  }
+  .contact-list > .contact-row {
+    padding-inline-end: calc((var(--target) - 20px) / 2);
+  }
+  .contact-row > :first-child {
+    grid-area: icon;
+    width: 100%;
+  }
+  .telegram-icon {
+    aspect-ratio: 1;
+    background: currentColor;
+    mask: url("../../assets/telegram.svg") center / contain no-repeat;
+  }
+  strong {
+    grid-area: label;
+    font-weight: 600;
+  }
+  .address {
+    grid-area: address;
+    color: var(--muted);
+  }
+  .contact-row :global(.arrow) {
+    grid-area: action;
+    width: 100%;
+    height: auto;
+  }
+  .contact-row :global(.arrow path) {
+    transform-origin: center;
+    transform: rotate(-45deg) scale(1.2);
+  }
+  .email {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .email .contact-row {
+    flex: 1;
+    min-width: 0;
+  }
+  .email .address {
+    grid-column-end: -1;
+    user-select: all;
+    text-decoration: underline 1px var(--underline);
+    text-underline-offset: 0.15em;
+  }
+  button {
+    width: var(--target);
+    height: var(--target);
+    border-radius: 6px;
+  }
+  button:is(:hover, :focus-visible) {
+    background: var(--line);
+  }
+  button svg {
+    width: 20px;
+    margin-inline: auto;
+  }
+  [role="status"] {
+    position: absolute;
+    right: var(--target);
+    bottom: calc(50% + 22px);
+    max-width: calc(100% - var(--target));
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--note);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  [role="status"]:not(:empty) {
+    padding: 4px 10px;
+  }
+  .email[data-state="copied"] .copy,
+  .email:not([data-state="copied"]) .check {
+    display: none;
+  }
+  .contact-row:is(:hover, :focus-visible) .address {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  @media (width >= 768px) {
+    .contact-list {
+      margin-top: 22px;
+    }
+    .contact-row {
+      grid-template-columns: 1.22em 7.5em minmax(0, 1fr) 20px;
+      grid-template-areas: "icon label address action";
+      column-gap: 14px;
+      min-height: 60px;
+    }
+  }
+</style>

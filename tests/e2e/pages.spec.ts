@@ -90,7 +90,11 @@ test.describe("static portfolio", () => {
         expect(href).toBeTruthy();
         expect(href).not.toBe("#");
         const url = new URL(href!, page.url());
-        if (url.origin !== origin) expect(url.protocol).toBe("https:");
+        if (url.protocol === "mailto:") {
+          expect(path).toBe("/");
+          expect(profile.email).toBeTruthy();
+          expect(href).toBe("mailto:" + profile.email);
+        } else if (url.origin !== origin) expect(url.protocol).toBe("https:");
         else if (href!.startsWith("#"))
           await expect(page.locator(href!)).toHaveCount(1);
         else targets.add(url.pathname + url.hash);

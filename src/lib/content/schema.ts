@@ -63,6 +63,7 @@ export const profileSchema = z.strictObject({
   }),
   contacts: z.strictObject({ before: text, link: text, after: text }),
   telegram: text,
+  email: z.email().optional(),
   github: text,
   resume: text,
   seo,

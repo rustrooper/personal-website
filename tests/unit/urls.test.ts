@@ -4,7 +4,7 @@ import { checkResource, projectUrl } from "../../src/lib/content/urls";
 it("derives project paths and resolves approved resource types", () => {
   expect(projectUrl("internal-portal")).toBe("/projects/internal-portal/");
   checkResource("https://company.com/resume", "resume", "release", "resume");
-  checkResource("/preview.html#resume", "resume", "local", "resume");
+  checkResource("/resume.pdf", "resume", "local", "resume");
   checkResource("/projects/route.svg", "src", "local", "image");
 });
 

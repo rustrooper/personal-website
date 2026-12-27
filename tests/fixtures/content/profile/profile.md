@@ -25,12 +25,13 @@ closing:
     [стоящее, грандиозное, стильное, вдохновляющее, запоминающееся, необычное]
   ending: "."
 contacts:
-  before: Если ищете фронтенд-разработчика в команду,
-  link: напишите мне в Telegram
-  after: . Буду рад узнать, что вы делаете и за что предстоит отвечать.
-telegram: /preview.html#telegram
-github: /preview.html#github
-resume: /preview.html#resume
+  before: Открыт к предложениям о работе. Если хочешь обсудить проект или просто познакомиться,
+  link: напиши мне в Telegram
+  after: .
+telegram: https://t.me/simonovDD
+email: simonovdd@internet.ru
+github: https://github.com/rustrooper
+resume: /resume.pdf
 seo:
   title: Даниил С. — Senior Frontend Engineer
   description: Разрабатываю интерфейсы для работы с каталогами, заявками и расписанием. Три проекта, мой вклад, результаты и контакты.

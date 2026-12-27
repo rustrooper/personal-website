@@ -30,8 +30,8 @@ export function checkResource(
   const path = value.split("#")[0];
   const example =
     mode === "local" &&
-    kind !== "image" &&
-    /^\/preview\.html#(telegram|github|calendar|resume)$/.test(value);
+    kind === "link" &&
+    /^\/preview\.html#(telegram|github|calendar)$/.test(value);
   const image = kind === "image" && projectImagePath.test(value);
   const pdf = kind === "resume" && /^\/(?:[\w-]+\/)*[\w-]+\.pdf$/i.test(value);
   if (!(example || image || pdf)) {
