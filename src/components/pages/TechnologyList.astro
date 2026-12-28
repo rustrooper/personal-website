@@ -17,7 +17,12 @@ const { groups } = Astro.props;
           <div class="technology-row">
             <dt>{label}</dt>
             <dd>
-              <span>{items.join(", ")}</span>
+              <span>
+                {items.flatMap((name, index) => [
+                  index > 0 && ", ",
+                  <span data-technology={name.toLowerCase()}>{name}</span>,
+                ])}
+              </span>
               <span class="technology-icons" aria-hidden="true">
                 {items.map((name) => (
                   <TechnologyIcon name={name} />
@@ -88,6 +93,51 @@ const { groups } = Astro.props;
     }
     .technology-row:hover .technology-icons {
       opacity: 1;
+    }
+    @media (forced-colors: none) {
+      .technology-row:hover [data-technology] {
+        color: var(--technology-brand, var(--ink));
+      }
+      [data-technology="javascript"] {
+        --technology-brand: light-dark(#755700, #f7df1e);
+      }
+      [data-technology="typescript"] {
+        --technology-brand: light-dark(#225c9f, #76b9ff);
+      }
+      [data-technology="react"] {
+        --technology-brand: light-dark(#07677d, #61dafb);
+      }
+      [data-technology="html"] {
+        --technology-brand: light-dark(#a63718, #ff876d);
+      }
+      [data-technology="css"] {
+        --technology-brand: light-dark(#174a9e, #82adff);
+      }
+      [data-technology="emotion"] {
+        --technology-brand: light-dark(#9b286f, #f58ecb);
+      }
+      [data-technology="redux toolkit"],
+      [data-technology="rtk query"] {
+        --technology-brand: light-dark(#5a369e, #c2a2ff);
+      }
+      [data-technology="react hook form"] {
+        --technology-brand: light-dark(#a62659, #ff8cb4);
+      }
+      [data-technology="vitest"] {
+        --technology-brand: light-dark(#436611, #a6e05c);
+      }
+      [data-technology="playwright"] {
+        --technology-brand: light-dark(#21663a, #75db8a);
+      }
+      [data-technology="git"] {
+        --technology-brand: light-dark(#a63320, #ff826c);
+      }
+      [data-technology="vite"] {
+        --technology-brand: light-dark(#5736a4, #b69cff);
+      }
+      [data-technology="figma"] {
+        --technology-brand: light-dark(#a3332d, #ff8f7e);
+      }
     }
     @media (prefers-reduced-motion: no-preference) {
       .technology-icons {

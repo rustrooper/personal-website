@@ -145,7 +145,7 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
   ).toBe(true);
 });
 
-test("technology rows reveal only decorative icons without moving text", async ({
+test("technology rows reveal brand colors and icons without moving text", async ({
   page,
 }, info) => {
   test.skip(
@@ -154,12 +154,18 @@ test("technology rows reveal only decorative icons without moving text", async (
     "Local technology groups",
   );
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.emulateMedia({
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
   await page.goto("/");
   const row = page.locator("#technologies dl > div").first();
   const icons = row.locator(".technology-icons");
   const text = row.locator("dd > span").first();
+  const javascript = text.getByText("JavaScript", { exact: true });
+  const typescript = text.getByText("TypeScript", { exact: true });
   await row.scrollIntoViewIfNeeded();
+  await expect(javascript).toHaveCSS("color", "rgb(44, 44, 44)");
   await expect(icons).toHaveCSS("opacity", "0");
   await expect(icons).toHaveCSS("transition-duration", "0.15s");
   const before = await text.boundingBox();
@@ -168,6 +174,9 @@ test("technology rows reveal only decorative icons without moving text", async (
   );
   await row.hover();
   await expect(icons).toHaveCSS("opacity", "1");
+  await expect(javascript).toHaveCSS("color", "rgb(117, 87, 0)");
+  await expect(typescript).toHaveCSS("color", "rgb(34, 92, 159)");
+  await expect(text).toHaveCSS("color", "rgb(44, 44, 44)");
   await expect(row).not.toHaveCSS("background-color", background);
   expect(await text.boundingBox()).toEqual(before);
   for (const icon of await icons.locator("svg").all()) {
@@ -176,17 +185,27 @@ test("technology rows reveal only decorative icons without moving text", async (
     expect(box?.width).toBe(16);
     expect(box?.height).toBe(16);
   }
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await expect(javascript).toHaveCSS("color", "rgb(247, 223, 30)");
+  await expect(typescript).toHaveCSS("color", "rgb(118, 185, 255)");
   await expect(icons).toHaveCSS("transition-duration", "0s");
   await page.mouse.move(0, 0);
   await expect(icons).toHaveCSS("opacity", "0");
+  await expect(javascript).toHaveCSS("color", "rgb(245, 245, 244)");
   await page.setViewportSize({ width: 767, height: 1024 });
   await row.hover();
   await expect(icons).toHaveCSS("display", "none");
   await expect(row).toHaveCSS("background-color", background);
+  await expect(javascript).toHaveCSS("color", "rgb(245, 245, 244)");
   await page.setViewportSize({ width: 768, height: 1024 });
   await row.hover();
   await expect(icons).toHaveCSS("opacity", "1");
+  await expect(javascript).toHaveCSS("color", "rgb(247, 223, 30)");
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(javascript).toHaveCSS(
+    "color",
+    await text.evaluate((el) => getComputedStyle(el).color),
+  );
 });
 
 test.describe("technology list on touch", () => {
@@ -198,10 +217,15 @@ test.describe("technology list on touch", () => {
         !fixtures().profiles[0].data.technologyGroups?.length,
       "Local technology groups",
     );
+    await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     const row = page.locator("#technologies dl > div").first();
     await row.tap();
     await expect(row.locator(".technology-icons")).toHaveCSS("display", "none");
     await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(row.getByText("JavaScript", { exact: true })).toHaveCSS(
+      "color",
+      "rgb(44, 44, 44)",
+    );
   });
 });
