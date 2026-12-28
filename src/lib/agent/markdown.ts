@@ -60,7 +60,13 @@ export function renderPortfolioMarkdown(
   blocks.push(
     "## Контакты",
     `${plain(contacts.before)} ${link(contacts.link, profile.telegram)}${plain(contacts.after)}`,
-    `${link("GitHub", profile.github)} · ${link("Резюме", profile.resume)}`,
+    [
+      profile.email && plain(profile.email),
+      link("GitHub", profile.github),
+      link("Резюме", profile.resume),
+    ]
+      .filter(Boolean)
+      .join(" · "),
   );
   return blocks.join("\n\n").replace(/\r\n?/g, "\n").trimEnd() + "\n";
 }

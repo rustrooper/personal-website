@@ -11,6 +11,15 @@ test("static intro, project order and contacts match the collection", async ({
   const html = await response!.text();
   expect(html.match(/<h1\b/g)).toHaveLength(1);
   expect(html).toContain(intro);
+  const resume = page.getByRole("navigation").getByRole("link", {
+    name: "Резюме",
+    includeHidden: true,
+  });
+  await expect(resume).toHaveAttribute("href", "/resume.pdf");
+  const pdf = await page.request.get("/resume.pdf");
+  expect(pdf.ok()).toBe(true);
+  expect(pdf.headers()["content-type"]).toMatch(/^application\/pdf\b/i);
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   const title = page.locator("h1");
   await expect(title).toHaveAccessibleName(
     "Привет, Я Даниил, " +
@@ -66,10 +75,65 @@ test("static intro, project order and contacts match the collection", async ({
   await expect(page.locator("#contacts p")).toHaveText(
     contacts.before + " " + contacts.link + contacts.after,
   );
-  await expect(page.locator("#contacts .actions a")).toHaveText([
-    "GitHub",
-    "Резюме",
+  const list = page.locator("#contacts .contact-list");
+  await expect(list.locator(".address")).toHaveText([
+    "@simonovDD",
+    profiles[0].data.email!,
+    "rustrooper",
   ]);
+  await expect(list.getByRole("link", { name: /Telegram/ })).toHaveAttribute(
+    "href",
+    profiles[0].data.telegram,
+  );
+  await expect(list.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
+    "href",
+    profiles[0].data.github,
+  );
+});
+
+test("email copy keeps focus and allows manual selection and retry after denial", async ({
+  page,
+}, info) => {
+  test.skip(!info.config.metadata.local, "Local contact data");
+  await page.addInitScript(() => {
+    let denied = true;
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value: string) {
+          if (denied) {
+            denied = false;
+            throw new DOMException("Denied", "NotAllowedError");
+          }
+          Object.assign(window, { copied: value });
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  const row = page.locator("#contacts .email");
+  const mailto = row.getByRole("link", { name: /Почта/ });
+  const copy = row.getByRole("button", { name: /Скопировать адрес/ });
+  const status = row.getByRole("status");
+  await mailto.focus();
+  await page.keyboard.press("Tab");
+  await expect(copy).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(status).toHaveText("Скопируйте вручную");
+  await expect(copy).toBeFocused();
+  await expect(row.locator(".address")).toHaveCSS("user-select", "all");
+  await copy.press("Space");
+  await expect(status).toHaveText("Скопировано");
+  expect(await page.evaluate(() => Reflect.get(window, "copied"))).toBe(
+    fixtures().profiles[0].data.email,
+  );
+  await expect(copy.locator(".check")).toBeVisible();
+  await expect(copy).toBeFocused();
+  await expect(status).toBeEmpty();
+  await expect(copy.locator(".copy")).toBeVisible();
+  await expect(mailto).toHaveAttribute(
+    "href",
+    "mailto:" + fixtures().profiles[0].data.email,
+  );
 });
 
 test("UI04 fits all widths and requests no case artwork or font files", async ({
@@ -114,7 +178,9 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
     expect(photo?.height).toBe(diameter);
     expect(photo!.x + photo!.width).toBeCloseTo(column!.x + column!.width);
     const fits = await page
-      .locator("h1,#projects a, .actions, #technologies dt, #technologies dd")
+      .locator(
+        "h1,#projects a, .actions, #technologies dt, #technologies dd, .contact-row",
+      )
       .evaluateAll((nodes) =>
         nodes.every((el) => el.scrollWidth <= el.clientWidth + 1),
       );

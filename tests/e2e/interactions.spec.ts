@@ -238,12 +238,68 @@ test.describe("links on touch screens", () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
 
   test("opens Telegram with one tap on the plane", async ({ page }, info) => {
-    test.skip(!info.config.metadata.local, "Local Telegram preview");
+    test.skip(!info.config.metadata.local, "Local contact data");
     await page.goto("/");
     const link = page.getByRole("link", { name: "Написать в Telegram" });
     const href = await link.getAttribute("href");
+    await page.route(href!, (route) =>
+      route.fulfill({ contentType: "text/html", body: "Telegram" }),
+    );
     await link.locator(".key-icon").tap();
     await expect(page).toHaveURL(href!);
+  });
+
+  test("tapping the Telegram username follows the profile link", async ({
+    page,
+  }, info) => {
+    test.skip(!info.config.metadata.local, "Local contact data");
+    const url = "https://t.me/simonovDD";
+    await page.route(url, (route) =>
+      route.fulfill({ contentType: "text/html", body: "Telegram" }),
+    );
+    await page.goto("/");
+    await page.getByText("@simonovDD", { exact: true }).tap();
+    await expect(page).toHaveURL(url);
+  });
+
+  test("email address and copy icon have separate touch targets", async ({
+    page,
+  }, info) => {
+    test.skip(!info.config.metadata.local, "Local contact data");
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async writeText(value: string) {
+            Object.assign(window, { copied: value });
+          },
+        },
+      });
+      // Capture the native link activation without launching a mail client.
+      document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest("a");
+        if (link?.protocol === "mailto:") {
+          event.preventDefault();
+          Object.assign(window, { mailto: link.href });
+        }
+      });
+    });
+    await page.goto("/");
+    const row = page.locator("#contacts .email");
+    const address = row.locator(".address");
+    const email = await address.textContent();
+    await address.tap();
+    expect(await page.evaluate(() => Reflect.get(window, "mailto"))).toBe(
+      "mailto:" + email,
+    );
+    expect(
+      await page.evaluate(() => Reflect.get(window, "copied")),
+    ).toBeUndefined();
+    await row.getByRole("button").tap();
+    await expect(row.getByRole("status")).toHaveText("Скопировано");
+    expect(await page.evaluate(() => Reflect.get(window, "copied"))).toBe(
+      email,
+    );
   });
 
   test("opens the case with one tap", async ({ page }) => {

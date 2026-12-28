@@ -53,6 +53,6 @@
 
 ## Контакты
 
-Если ищете фронтенд-разработчика в команду, [напишите мне в Telegram](http://127.0.0.1:4321/preview.html#telegram). Буду рад узнать, что вы делаете и за что предстоит отвечать.
+Открыт к предложениям о работе. Если хочешь обсудить проект или просто познакомиться, [напиши мне в Telegram](https://t.me/simonovDD).
 
-[GitHub](http://127.0.0.1:4321/preview.html#github) · [Резюме](http://127.0.0.1:4321/preview.html#resume)
+simonovdd@internet.ru · [GitHub](https://github.com/rustrooper) · [Резюме](http://127.0.0.1:4321/resume.pdf)

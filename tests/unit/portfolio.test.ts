@@ -39,7 +39,9 @@ it("requires a single published profile and checks body and resource fields", ()
   expect(() =>
     selectPortfolio([...profiles, ...profiles], projects, "local"),
   ).toThrow("profile.status");
-  expect(() => selectPortfolio(profiles, projects, "release")).toThrow(
+  const localProfile = structuredClone(profiles);
+  localProfile[0].data.telegram = "/preview.html#telegram";
+  expect(() => selectPortfolio(localProfile, projects, "release")).toThrow(
     "telegram",
   );
   projects[1].data.productUrl = "http://bad.test";
