@@ -32,7 +32,7 @@ test("monogram press and standard links respond without changing layout", async 
   await page.mouse.up();
 });
 
-test("Telegram key presses once without moving its link or the pause button", async ({
+test("Telegram key presses once without moving its link or the next section", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -40,10 +40,10 @@ test("Telegram key presses once without moving its link or the pause button", as
   const link = page.getByRole("link", { name: "Написать в Telegram" });
   const key = link.locator(".action-label");
   const icon = key.locator(".key-icon");
-  const pause = page.locator(".caret-pause");
+  const projects = page.locator("#projects");
   const target = await link.boundingBox();
   const initial = await key.boundingBox();
-  const neighbor = await pause.boundingBox();
+  const neighbor = await projects.boundingBox();
   const iconStyle = (property: string) =>
     icon.evaluate(
       (node, property) =>
@@ -75,7 +75,7 @@ test("Telegram key presses once without moving its link or the pause button", as
     await expect(key).toHaveCSS("box-shadow", "none");
     expect((await key.boundingBox())!.y - initial!.y).toBeCloseTo(3);
     expect(await link.boundingBox()).toEqual(target);
-    expect(await pause.boundingBox()).toEqual(neighbor);
+    expect(await projects.boundingBox()).toEqual(neighbor);
     await page.mouse.move(x, bottom + 1);
     await page.mouse.up();
     await page.mouse.move(0, 0);
@@ -90,13 +90,13 @@ test("Telegram key presses once without moving its link or the pause button", as
   await expectRainbowRestored();
   await pressAndCancel();
 
-  await pause.press("Shift+Tab");
+  await projects.locator("a").first().press("Shift+Tab");
   await expect(link).toBeFocused();
   await expect(key).toHaveCSS("outline-style", "solid");
   await expectRainbow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expectRainbow();
-  await pause.focus();
+  await projects.locator("a").first().focus();
   await link.hover();
   await expectRainbow();
   await expectRainbowRestored();
@@ -234,6 +234,30 @@ test("project link border animates on hover and keyboard focus without moving th
   await expect(page).toHaveURL(href!);
 });
 
+test("contact keys lift and press inside a stationary target", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const key = page.locator("#contacts summary");
+  const face = key.locator(".face");
+  await key.scrollIntoViewIfNeeded();
+  const bounds = await key.boundingBox();
+  expect(bounds).toMatchObject({ width: 48, height: 48 });
+  await key.hover();
+  await expect(face).toHaveCSS("translate", "0px -2px");
+  await page.mouse.down();
+  await expect(face).toHaveCSS("translate", "0px 3px");
+  await expect(face).toHaveCSS("box-shadow", "none");
+  expect(await key.boundingBox()).toEqual(bounds);
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  await expect(face).toHaveCSS("translate", "0px -2px");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(face).toHaveCSS("translate", "none");
+  await expect(face).toHaveCSS("transition-duration", "0s");
+});
+
 test.describe("links on touch screens", () => {
   test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
 
@@ -249,7 +273,7 @@ test.describe("links on touch screens", () => {
     await expect(page).toHaveURL(href!);
   });
 
-  test("tapping the Telegram username follows the profile link", async ({
+  test("tapping the Telegram contact key follows the profile link", async ({
     page,
   }, info) => {
     test.skip(!info.config.metadata.local, "Local contact data");
@@ -258,7 +282,7 @@ test.describe("links on touch screens", () => {
       route.fulfill({ contentType: "text/html", body: "Telegram" }),
     );
     await page.goto("/");
-    await page.getByText("@simonovDD", { exact: true }).tap();
+    await page.getByRole("link", { name: /Telegram · @simonovDD/ }).tap();
     await expect(page).toHaveURL(url);
   });
 
@@ -286,6 +310,9 @@ test.describe("links on touch screens", () => {
     });
     await page.goto("/");
     const row = page.locator("#contacts .email");
+    const envelope = page.locator("#contacts summary");
+    await envelope.tap();
+    await expect(row).toBeVisible();
     const address = row.locator(".address");
     const email = await address.textContent();
     await address.tap();
@@ -300,6 +327,8 @@ test.describe("links on touch screens", () => {
     expect(await page.evaluate(() => Reflect.get(window, "copied"))).toBe(
       email,
     );
+    await envelope.tap();
+    await expect(row).toBeHidden();
   });
 
   test("opens the case with one tap", async ({ page }) => {

@@ -20,8 +20,9 @@ function highlightLine(line: string) {
     offset = index + token.length;
   }
   html += escapeHtml(line.slice(offset));
-  return /^#{1,6} /.test(line)
-    ? `<span class="md-heading">${html}</span>`
+  const level = /^(#{1,6}) /.exec(line)?.[1].length;
+  return level
+    ? `<span class="md-heading" role="heading" aria-level="${level}">${html}</span>`
     : html;
 }
 

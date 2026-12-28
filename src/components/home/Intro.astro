@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import portrait from "../../assets/daniil-simonov-portrait.jpg";
 import Icon from "../ui/Icon.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
-import "../../styles/caret.css";
+import Typewriter from "./Typewriter.astro";
 type Props = Pick<Portfolio, "profile">;
 const { profile } = Astro.props;
 const { name, role, city, intro, closing } = profile;
@@ -29,18 +29,7 @@ const { name, role, city, intro, closing } = profile;
       <br />
       <strong>
         {closing.prefix}{" "}
-        <span
-          class="ending"
-          data-typewriter
-          data-words={JSON.stringify(closing.words)}
-          data-ending={closing.ending}
-        >
-          <span class="original">{closing.words[0] + closing.ending}</span>
-          {closing.words.map((word) => (
-            <span data-reserve={word + closing.ending} aria-hidden="true" />
-          ))}
-          <span class="typed" aria-hidden="true" hidden />
-        </span>
+        <Typewriter words={closing.words} ending={closing.ending} />
       </strong>
     </h1>
     <div class="actions">
@@ -50,12 +39,6 @@ const { name, role, city, intro, closing } = profile;
           <span class="key-icon" aria-hidden="true" />
         </span>
       </a>
-      <button
-        type="button"
-        class="caret-pause"
-        aria-label="Остановить анимацию"
-        hidden
-      ></button>
     </div>
   </div>
 </section>
@@ -74,12 +57,8 @@ const { name, role, city, intro, closing } = profile;
     display: inline-block;
     max-width: 100%;
   }
-  .greeting,
-  .ending {
+  .greeting {
     color: var(--accent);
-  }
-  .actions {
-    row-gap: 6px;
   }
   .telegram-key {
     --depth: 3px;

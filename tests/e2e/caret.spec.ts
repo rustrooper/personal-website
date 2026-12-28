@@ -17,6 +17,7 @@ for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await freezeClock(page);
     await page.goto("/");
+    await expect(page.locator("#intro button")).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
     const slot = page.locator(".ending");
     const typed = slot.locator(".typed");
@@ -77,35 +78,15 @@ for (const width of [320, 375, 1440]) {
   });
 }
 
-test("pause, reduced motion, visibility and return preserve a complete word", async ({
+test("hiding the tab restores a complete word until the page is visible", async ({
   page,
 }) => {
   await freezeClock(page);
   await page.goto("/");
   const slot = page.locator(".ending");
   const typed = slot.locator(".typed");
-  const button = page.locator(".caret-pause");
   await page.clock.runFor(2355);
   await expect(typed).toHaveText(words[0].slice(0, -2));
-  await button.press("Enter");
-  await expect(button).toHaveAccessibleName("Продолжить анимацию");
-  await expect(typed).toHaveText(words[0] + ending);
-  expect(await slot.getAttribute("data-running")).toBeNull();
-  await page.clock.runFor(10000);
-  await expect(typed).toHaveText(words[0] + ending);
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(button).toBeVisible();
-  await expect(typed).toBeVisible();
-  await expect(button).toHaveAccessibleName("Продолжить анимацию");
-
-  await page.goto("/agent/");
-  await page.goBack();
-  await expect(button).toHaveAccessibleName("Продолжить анимацию");
-  await button.press("Space");
-  await expect(button).toHaveAccessibleName("Остановить анимацию");
-  await page.clock.runFor(2300);
-  await expect(typed).toHaveText(words[0].slice(0, -1));
 
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
@@ -116,6 +97,7 @@ test("pause, reduced motion, visibility and return preserve a complete word", as
   });
   await expect(typed).toHaveText(words[0] + ending);
   await page.clock.runFor(10000);
+  await expect(typed).toHaveText(words[0] + ending);
   expect(await slot.getAttribute("data-running")).toBeNull();
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
@@ -137,7 +119,7 @@ test("typing and blinking continue across reduced motion changes", async ({
   const slot = page.locator(".ending");
   const typed = slot.locator(".typed");
   await expect(slot).toHaveAttribute("data-running", "");
-  await expect(page.locator(".caret-pause")).toBeVisible();
+  await expect(page.locator("#intro button")).toHaveCount(0);
   await expect(typed).toHaveText(words[0] + ending);
   await expect
     .poll(() =>
@@ -158,7 +140,7 @@ test("typing and blinking continue across reduced motion changes", async ({
   await expect(typed).toHaveText(words[1] + ending);
 });
 
-test("without scripts the first word is readable and the pause button is hidden", async ({
+test("without scripts the first word is readable", async ({
   browser,
   baseURL,
 }) => {
@@ -169,7 +151,6 @@ test("without scripts the first word is readable and the pause button is hidden"
       words[0] + ending,
     );
     await expect(page.locator(".ending .original")).toBeVisible();
-    await expect(page.locator(".caret-pause")).toBeHidden();
   } finally {
     await page.close();
   }

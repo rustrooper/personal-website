@@ -5,16 +5,16 @@ import SocialMeta from "../components/layout/SocialMeta.astro";
 import type { Portfolio } from "../lib/content/portfolio";
 import { paletteKey, palettes } from "../lib/themes";
 import "../styles/global.css";
-import "../styles/agent.css";
 
 // https://docs.astro.build/en/basics/layouts/
 interface Props {
   profile: Portfolio["profile"];
   page: "home" | "case" | "agent" | "error";
+  agentReturnRoutes?: string[];
   seo?: Portfolio["profile"]["seo"];
   cover?: Portfolio["profile"]["cover"];
 }
-const { profile, page, seo, cover } = Astro.props;
+const { profile, page, seo, cover, agentReturnRoutes } = Astro.props;
 const paletteIds = palettes.map(({ id }) => id);
 const title =
   seo?.title ??
@@ -36,6 +36,25 @@ const title =
       } catch {
         // The static document already uses the default palette.
       }
+    </script>
+    <script is:inline>
+      // Start the switch on the first frame, including history restores.
+      // https://developer.mozilla.org/en-US/docs/Web/API/Window/pagereveal_event
+      addEventListener("pagehide", () => {
+        delete document.documentElement.dataset.agentSwitch;
+      });
+      addEventListener("pagereveal", () => {
+        const from = window.navigation?.activation?.from?.url;
+        if (!from) return;
+        const previous = new URL(from);
+        if (
+          previous.origin === location.origin &&
+          (previous.pathname === "/agent/") !==
+            (location.pathname === "/agent/")
+        ) {
+          document.documentElement.dataset.agentSwitch = "";
+        }
+      });
     </script>
     <meta
       name="viewport"
@@ -116,12 +135,23 @@ const title =
       Перейти к содержанию
     </a>
     <div class="sheet mx-auto">
-      <Header profile={profile} page={page} />
+      {page !== "agent" && <Header profile={profile} page={page} />}
       <main id="content" tabindex="-1">
         <slot />
       </main>
     </div>
-    {page !== "agent" && <AgentLink />}
+    <AgentLink returnRoutes={agentReturnRoutes} />
   </body>
 </html>
 <script src="../scripts/agent-return.ts"></script>
+
+<style>
+  .skip {
+    background: var(--paper);
+    font-size: 1rem;
+  }
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+</style>

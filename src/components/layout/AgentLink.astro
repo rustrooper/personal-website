@@ -1,23 +1,138 @@
+---
+interface Props {
+  returnRoutes?: string[];
+}
+const { returnRoutes } = Astro.props;
+---
+
 <div class="agent-dock">
   <a
     class="agent-link"
-    href="/agent/"
+    href={returnRoutes ? "/" : "/agent/"}
     tabindex="0"
-    aria-label="Agent Mode"
-    title="Открыть портфолио одним документом в Markdown"
-    data-agent-entry
+    title={
+      returnRoutes
+        ? "Выключить Agent Mode"
+        : "Открыть портфолио одним документом в Markdown"
+    }
+    data-agent-entry={!returnRoutes || undefined}
+    data-agent-return={JSON.stringify(returnRoutes)}
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M3 17V7l5 5 5-5v10M18 7v10m-3-3 3 3 3-3"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-    <span class="agent-label">Agent Mode</span>
+    Agent Mode
     <span class="agent-indicator" aria-hidden="true"></span>
   </a>
 </div>
+
+<style>
+  .agent-dock {
+    position: fixed;
+    inset: auto 0 0;
+    display: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) 12px;
+    background: var(--paper);
+    z-index: 5;
+  }
+  .agent-link {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--target);
+    padding-inline: 12px;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: var(--paper);
+    font-size: 0.9375rem;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+  .agent-link::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border-radius: 8px;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 280ms ease-in-out;
+    pointer-events: none;
+  }
+  .agent-link:is(:focus-visible, :active)::before {
+    opacity: 0.06;
+  }
+  @media (hover: hover) {
+    .agent-link:hover::before {
+      opacity: 0.06;
+    }
+  }
+  .agent-indicator {
+    display: inline-flex;
+    align-items: center;
+    inline-size: 28px;
+    block-size: 16px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--muted);
+    flex: none;
+  }
+  .agent-indicator::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  [data-agent-return] .agent-indicator {
+    background: var(--ink);
+  }
+  [data-agent-return] .agent-indicator::after {
+    transform: translateX(12px);
+  }
+  :global([data-agent-switch]) .agent-indicator {
+    --thumb-start: 12px;
+    --track-start: var(--ink);
+    animation: agent-track 160ms ease-out;
+  }
+  :global([data-agent-switch]) [data-agent-return] .agent-indicator {
+    --thumb-start: 0px;
+    --track-start: var(--muted);
+  }
+  :global([data-agent-switch]) .agent-indicator::after {
+    animation: agent-slide 160ms ease-out;
+  }
+  @keyframes agent-slide {
+    from {
+      transform: translateX(var(--thumb-start));
+    }
+  }
+  @keyframes agent-track {
+    from {
+      background-color: var(--track-start);
+    }
+  }
+  @media (forced-colors: active) {
+    .agent-indicator {
+      outline: 1px solid;
+    }
+    .agent-indicator::after {
+      background: CanvasText;
+    }
+  }
+  @media (width >= 768px) {
+    .agent-dock {
+      display: flex;
+    }
+  }
+  @media (width >= 1160px) and (width >= 72.5em) {
+    .agent-dock {
+      inset-inline-start: auto;
+      background: transparent;
+      max-width: calc((100vw - var(--measure)) / 2);
+    }
+  }
+</style>

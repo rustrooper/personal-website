@@ -17,7 +17,7 @@
   --measure: 720px;
   --gutter: 24px;
   --target: 44px;
-  --dock: 68px;
+  --dock: 0px;
   --page-top: 32px;
   --rhythm: 48px;
   --action-gap: 12px;
@@ -31,6 +31,7 @@
 }
 @media (width >= 768px) {
   :root {
+    --dock: 68px;
     --size: 1.875rem;
     --nav-size: 1.25rem;
     --action-size: 1.25rem;
@@ -65,6 +66,21 @@ body {
   padding-block: max(var(--page-top), env(safe-area-inset-top))
     calc(var(--rhythm) + var(--dock) + env(safe-area-inset-bottom));
 }
+.agent-page .sheet {
+  padding-top: max(32px, env(safe-area-inset-top));
+}
+@media (width >= 768px) {
+  html:has(.agent-dock) {
+    scroll-padding-bottom: calc(
+      var(--dock) + 16px + env(safe-area-inset-bottom)
+    );
+  }
+}
+@media (width >= 1160px) and (width < 72.5em) {
+  html:has(.agent-dock) {
+    --dock: 68px;
+  }
+}
 h1,
 p,
 li {
@@ -93,12 +109,8 @@ a:is(:hover, :focus-visible) {
   text-decoration-color: currentColor;
 }
 @media (prefers-reduced-motion: no-preference) {
-  a:not(.work),
-  .agent-actions button {
+  a:not(.work) {
     transition: text-decoration-color 150ms ease;
-  }
-  a.back svg {
-    transition: translate 150ms ease;
   }
 }
 :focus-visible,
@@ -108,14 +120,6 @@ a:is(:hover, :focus-visible) {
 }
 .actions a:has(> .action-label):focus-visible {
   outline: none;
-}
-.skip {
-  background: var(--paper);
-  font-size: 1rem;
-}
-.skip:not(:focus) {
-  clip-path: inset(50%);
-  pointer-events: none;
 }
 section + section {
   margin-top: var(--rhythm);

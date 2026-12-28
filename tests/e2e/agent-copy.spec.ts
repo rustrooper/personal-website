@@ -29,8 +29,12 @@ test("copy waits for Clipboard API and uses the entire canonical string", async 
   await expect(
     page.locator(".agent-document,[data-copy-markdown]"),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "Agent Mode" }).click();
-  const copy = page.getByRole("button", { name: "Скопировать Markdown" });
+  await page.getByRole("switch", { name: "Agent Mode" }).click();
+  await expect(page.getByRole("button")).toHaveCount(1);
+  const copy = page.getByRole("button");
+  await expect(copy).toHaveText("Copy");
+  const initialBox = await copy.boundingBox();
+  const documentBox = await page.locator(".agent-document").boundingBox();
   await copy.press("Enter");
   const file = await (await request.get("/portfolio.md")).text();
   await expect
@@ -39,9 +43,17 @@ test("copy waits for Clipboard API and uses the entire canonical string", async 
   expect(await page.locator(".agent-document code").textContent()).toBe(file);
   const status = page.locator(".agent-status[role=status]");
   await expect(status).toBeEmpty();
+  await expect(copy).toHaveText("Copy");
   await page.evaluate(() => Reflect.get(window, "finishCopy")());
+  await expect(copy).toHaveText("Copied");
   await expect(status).toHaveText("Портфолио скопировано");
   await expect(copy).toBeFocused();
+  expect(await copy.boundingBox()).toEqual(initialBox);
+  expect(await page.locator(".agent-document").boundingBox()).toEqual(
+    documentBox,
+  );
+  await expect(copy).toHaveText("Copy");
+  await expect(status).toBeEmpty();
   expect(errors).toEqual([]);
 });
 
@@ -64,16 +76,16 @@ for (const unavailable of [true, false]) {
       });
     }, unavailable);
     await page.goto("/agent/");
-    const copy = page.getByRole("button", { name: "Скопировать Markdown" });
+    const copy = page.getByRole("button");
     await copy.press("Enter");
     const status = page.locator(".agent-status[role=status]");
     await expect(status).toHaveText(
-      "Не удалось скопировать текст. Выделите его вручную или скачайте файл.",
+      "Не удалось скопировать текст. Выделите его вручную.",
     );
+    await expect(copy).toHaveText("Copy");
+    await expect(status).not.toHaveClass(/sr-only/);
     await expect(copy).toBeFocused();
-    await expect(
-      page.getByRole("link", { name: "Скачать portfolio.md" }),
-    ).toBeVisible();
+    await expect(page.locator("main a, [download]")).toHaveCount(0);
     expect(
       await page
         .locator(".agent-document")
@@ -83,6 +95,7 @@ for (const unavailable of [true, false]) {
     await expect(status).toHaveText(
       unavailable ? /Не удалось скопировать/ : "Портфолио скопировано",
     );
+    await expect(copy).toHaveText(unavailable ? "Copy" : "Copied");
     await expect(copy).toBeFocused();
   });
 }
@@ -99,7 +112,7 @@ test("real clipboard contains the Markdown in Chromium", async ({
   );
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/agent/");
-  await page.getByRole("button", { name: "Скопировать Markdown" }).click();
+  await page.getByRole("button", { name: "Copy" }).click();
   await expect(page.locator(".agent-status")).toHaveText(
     "Портфолио скопировано",
   );

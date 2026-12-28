@@ -90,6 +90,9 @@ const split = html.indexOf("</p>") + 4;
     --arrow-width: 0.9em;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .back :global(svg) {
+      transition: translate 150ms ease;
+    }
     .back:is(:hover, :focus-visible) {
       --arrow-shift: -3px;
     }

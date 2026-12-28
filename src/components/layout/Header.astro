@@ -3,13 +3,12 @@ import PalettePicker from "../themes/PalettePicker.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
 interface Props {
   profile: Portfolio["profile"];
-  page: "home" | "case" | "agent" | "error";
+  page: "home" | "case" | "error";
 }
 const { profile, page } = Astro.props;
 const label = {
   home: "Главная",
   case: "Проекты",
-  agent: "Agent Mode",
   error: "404",
 }[page];
 ---
@@ -135,11 +134,18 @@ const label = {
   }
   @media (width < 768px) {
     header {
+      position: relative;
+      z-index: 1;
       container-type: inline-size;
       grid-template-rows: minmax(30px, auto) auto;
     }
-    .stamp,
-    button {
+    .stamp {
+      margin-block: -7px;
+    }
+    nav:has(button:not([hidden])) {
+      position: relative;
+      display: block;
+      justify-self: start;
       margin-block: -7px;
     }
     button:not([hidden]) {
@@ -148,31 +154,54 @@ const label = {
     button:not([hidden])[aria-expanded="false"] + #menu {
       display: none;
     }
-    #menu {
+    button[hidden] + #menu {
       display: grid;
       grid-area: 2/1/3/-1;
       gap: 0;
       margin-top: 20px;
       border-block: 1px solid var(--line);
     }
+    button[aria-expanded="true"] + #menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      display: grid;
+      gap: 0;
+      width: min(200px, 100cqi - 46px);
+      padding: 5px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
     #menu span {
       display: none;
     }
-    #menu a:last-child {
-      border-top: 1px solid var(--edge);
+    #menu a {
+      padding-inline: 12px;
+      border-radius: 8px;
     }
-    [aria-current]::after {
-      content: "✓" / "";
-      margin-inline-start: auto;
+    #menu a:is([aria-current], :hover, :focus-visible) {
+      background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+    }
+    #menu a[aria-current] {
+      font-weight: 600;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button[aria-expanded="true"] + #menu {
+        transform-origin: top left;
+        animation: menu-enter 160ms ease-out;
+      }
+      @keyframes menu-enter {
+        from {
+          transform: translate(4px, -6px) scale(0.93);
+        }
+      }
     }
     /* Reserve the second row before opening the samples at large text sizes. */
     @container (width < calc(160px + 6em)) {
-      button:not([hidden]) {
+      nav:has(button:not([hidden])) {
         grid-area: 2 / 1 / 3 / -1;
         margin-top: 44px;
-      }
-      button:not([hidden]) + #menu {
-        grid-row: 3;
       }
     }
   }

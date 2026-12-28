@@ -76,19 +76,14 @@ test("static intro, project order and contacts match the collection", async ({
     contacts.before + " " + contacts.link + contacts.after,
   );
   const list = page.locator("#contacts .contact-list");
-  await expect(list.locator(".address")).toHaveText([
-    "@simonovDD",
-    profiles[0].data.email!,
-    "rustrooper",
-  ]);
-  await expect(list.getByRole("link", { name: /Telegram/ })).toHaveAttribute(
-    "href",
-    profiles[0].data.telegram,
-  );
-  await expect(list.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
-    "href",
-    profiles[0].data.github,
-  );
+  await expect(list.locator(".address")).toHaveText(profiles[0].data.email!);
+  await expect(list.locator("summary")).toHaveAccessibleName("Почта");
+  await expect(
+    list.getByRole("link", { name: /Telegram · @simonovDD/ }),
+  ).toHaveAttribute("href", profiles[0].data.telegram);
+  await expect(
+    list.getByRole("link", { name: /GitHub · rustrooper/ }),
+  ).toHaveAttribute("href", profiles[0].data.github);
 });
 
 test("email copy keeps focus and allows manual selection and retry after denial", async ({
@@ -111,10 +106,18 @@ test("email copy keeps focus and allows manual selection and retry after denial"
   });
   await page.goto("/");
   const row = page.locator("#contacts .email");
-  const mailto = row.getByRole("link", { name: /Почта/ });
+  const mailto = row.getByRole("link");
+  const envelope = page.locator("#contacts summary");
   const copy = row.getByRole("button", { name: /Скопировать адрес/ });
   const status = row.getByRole("status");
-  await mailto.focus();
+  await expect(row).toBeHidden();
+  await page.locator("#contacts .key").first().focus();
+  await page.keyboard.press("Tab");
+  await expect(envelope).toBeFocused();
+  await expect(envelope).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(mailto).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(copy).toBeFocused();
   await page.keyboard.press("Enter");
@@ -179,7 +182,7 @@ test("UI04 fits all widths and requests no case artwork or font files", async ({
     expect(photo!.x + photo!.width).toBeCloseTo(column!.x + column!.width);
     const fits = await page
       .locator(
-        "h1,#projects a, .actions, #technologies dt, #technologies dd, .contact-row",
+        "h1,#projects a, .actions, #technologies dt, #technologies dd, .contact-list",
       )
       .evaluateAll((nodes) =>
         nodes.every((el) => el.scrollWidth <= el.clientWidth + 1),

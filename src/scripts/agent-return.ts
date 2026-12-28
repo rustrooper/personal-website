@@ -23,7 +23,20 @@ const returnLink = document.querySelector<HTMLAnchorElement>(
   "[data-agent-return]",
 );
 
-const dock = entryLink?.closest(".agent-dock");
+// https://www.w3.org/WAI/ARIA/apg/patterns/switch/
+// Keep native links until the Space key handler is available.
+const toggle = entryLink ?? returnLink;
+if (toggle) {
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-checked", String(toggle === returnLink));
+  toggle.addEventListener("keydown", (event) => {
+    if (event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) toggle.click();
+  });
+}
+
+const dock = toggle?.closest(".agent-dock");
 if (dock) {
   // Some browsers scroll only enough to expose the focused element itself.
   document.addEventListener("focusin", (event) => {
@@ -35,7 +48,8 @@ if (dock) {
     )
       return;
     requestAnimationFrame(() => {
-      if (document.activeElement !== target) return;
+      if (document.activeElement !== target || !dock.getClientRects().length)
+        return;
       const bounds = target.getBoundingClientRect();
       const panel = dock.getBoundingClientRect();
       const overlap = bounds.bottom + 8 - panel.top;
@@ -59,13 +73,21 @@ if (entryLink && nav?.currentEntry) {
     });
   });
   window.addEventListener("pageshow", () => {
+    // Reload keeps the saved position and forward entries from the last visit.
+    const activation = nav.activation;
+    if (
+      activation?.navigationType !== "traverse" ||
+      activation.from?.url?.split("#")[0] !== entryLink.href
+    )
+      return;
     const current = nav.currentEntry;
     if (!current) return;
     const saved: AgentPosition | undefined = current.getState()?.agent;
     const next = nav.entries()[current.index + 1];
     if (!saved || next?.url !== entryLink.href) return;
     requestAnimationFrame(() => {
-      entryLink.focus({ preventScroll: true });
+      if (entryLink.getClientRects().length)
+        entryLink.focus({ preventScroll: true });
       scrollTo(0, saved.scrollY);
     });
   });

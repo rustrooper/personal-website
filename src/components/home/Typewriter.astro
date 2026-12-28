@@ -1,0 +1,73 @@
+---
+import type { Portfolio } from "../../lib/content/portfolio";
+type Props = Pick<Portfolio["profile"]["closing"], "words" | "ending">;
+const { words, ending } = Astro.props;
+---
+
+<span
+  class="ending"
+  data-typewriter
+  data-words={JSON.stringify(words)}
+  data-ending={ending}
+>
+  <span class="original">{words[0] + ending}</span>
+  {words.map((word) => (
+    <span data-reserve={word + ending} aria-hidden="true" />
+  ))}
+  <span class="typed" aria-hidden="true" hidden />
+</span>
+<script src="../../scripts/motion/caret.ts"></script>
+<style>
+  .ending {
+    color: var(--accent);
+    position: relative;
+    display: inline-grid;
+    max-width: 100%;
+    vertical-align: baseline;
+  }
+
+  .ending > span {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  .ending [data-reserve] {
+    visibility: hidden;
+  }
+
+  .ending [data-reserve]::before {
+    content: attr(data-reserve);
+  }
+
+  .ending[data-enhanced] .original {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .typed {
+    position: relative;
+  }
+
+  .ending[data-running] .typed::after {
+    content: "";
+    position: absolute;
+    top: 0.18em;
+    left: calc(100% + 0.04em);
+    height: 1.05em;
+    border-left: 2px solid currentColor;
+  }
+
+  .ending[data-running] .typed[data-holding]::after {
+    animation: caret-blink 1s steps(2, jump-none) infinite;
+  }
+
+  @keyframes caret-blink {
+    to {
+      opacity: 0;
+    }
+  }
+</style>

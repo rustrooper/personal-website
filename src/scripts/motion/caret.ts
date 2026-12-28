@@ -1,17 +1,8 @@
 import { observeMotion } from "./lifecycle";
 
 const timing = { hold: 2300, erase: 55, gap: 220, type: 95 };
-const pauseKey = "portfolio:caret-paused";
 
-function readPause() {
-  try {
-    return sessionStorage.getItem(pauseKey) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
+function setupCaret(slot: HTMLElement) {
   const words: string[] = JSON.parse(slot.dataset.words!);
   const ending = slot.dataset.ending!;
   const typed = slot.querySelector<HTMLElement>(".typed")!;
@@ -20,8 +11,6 @@ function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
   let index = 0;
   let letters = 0;
   let timer: number | undefined;
-  let paused = readPause();
-  let active = false;
 
   function render(complete: boolean) {
     typed.textContent =
@@ -29,10 +18,10 @@ function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
     typed.toggleAttribute("data-holding", complete);
   }
 
-  function hold() {
+  function hold(active = true) {
     letters = words[index].length;
     render(true);
-    timer = window.setTimeout(erase, timing.hold);
+    if (active) timer = window.setTimeout(erase, timing.hold);
   }
 
   function erase() {
@@ -55,43 +44,17 @@ function setupCaret(slot: HTMLElement, button: HTMLButtonElement) {
     }
   }
 
-  function refresh() {
-    window.clearTimeout(timer);
-    const running = active && !paused;
-    slot.toggleAttribute("data-running", running);
-    button.toggleAttribute("data-paused", paused);
-    button.setAttribute(
-      "aria-label",
-      paused ? "Продолжить анимацию" : "Остановить анимацию",
-    );
-    button.title = button.getAttribute("aria-label")!;
-    letters = words[index].length;
-    render(true);
-    if (running) hold();
-  }
-
-  button.addEventListener("click", () => {
-    paused = !paused;
-    try {
-      sessionStorage.setItem(pauseKey, String(paused));
-    } catch {
-      // The current page can still be paused when storage is unavailable.
-    }
-    refresh();
-  });
-
   slot.setAttribute("data-enhanced", "");
   typed.hidden = false;
-  button.hidden = false;
   observeMotion(
-    (state) => {
-      active = state.active;
-      refresh();
+    ({ active }) => {
+      window.clearTimeout(timer);
+      slot.toggleAttribute("data-running", active);
+      hold(active);
     },
     { respectReducedMotion: false },
   );
 }
 
 const slot = document.querySelector<HTMLElement>("[data-typewriter]");
-const button = document.querySelector<HTMLButtonElement>(".caret-pause");
-if (slot && button) setupCaret(slot, button);
+if (slot) setupCaret(slot);

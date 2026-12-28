@@ -3,6 +3,7 @@ const button = document.querySelector<HTMLButtonElement>(
   'button[aria-controls="menu"]',
 );
 if (button) {
+  const nav = button.closest("nav")!;
   const label = button.textContent.trim();
   function setOpen(toggle: HTMLButtonElement, open: boolean) {
     toggle.setAttribute("aria-expanded", String(open));
@@ -17,6 +18,16 @@ if (button) {
     setOpen(button, open);
     if (!open) button.focus();
   });
+  const closeOutside = (event: Event) => {
+    if (
+      button.getAttribute("aria-expanded") === "true" &&
+      event.target instanceof Node &&
+      !nav.contains(event.target)
+    )
+      setOpen(button, false);
+  };
+  document.addEventListener("pointerdown", closeOutside);
+  document.addEventListener("focusin", closeOutside);
   document.addEventListener("palette-open", () => {
     if (document.querySelector("#menu :focus")) button.focus();
     setOpen(button, false);

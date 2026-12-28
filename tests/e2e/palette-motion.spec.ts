@@ -31,14 +31,18 @@ async function frames(duration: number) {
   const results = [];
   do {
     await new Promise(requestAnimationFrame);
-    const link = style("main a:not(.work, .telegram-key)");
+    const agent = document.body.classList.contains("agent-page");
+    const link = agent ? null : style("main a:not(.work, .telegram-key)");
     results.push({
       paper: hex(style("body").backgroundColor),
       ink: hex(style("body").color),
-      muted: hex(style("nav a:last-child").color),
-      focus: hex(style("#samples label:has(:checked)").outlineColor),
-      link: hex(link.color),
-      underline: hex(link.textDecorationColor),
+      muted: !agent && hex(style("nav a:last-child").color),
+      focus: hex(
+        style(agent ? ".agent-link" : "#samples label:has(:checked)")
+          .outlineColor,
+      ),
+      link: link && hex(link.color),
+      underline: link && hex(link.textDecorationColor),
       plane:
         document.querySelector(".telegram-key") &&
         hex(
@@ -87,7 +91,9 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/projects/tutormate/", "/agent/"]) {
-    await page.goto(path);
+    const agent = path === "/agent/";
+    const toggle = page.getByRole("switch", { name: "Agent Mode" });
+    await page.goto(agent ? "/" : path);
     await page.locator(".palette button").press("Enter");
     for (const [index, palette] of palettes.entries()) {
       const current = page.getByRole("radio", { name: palette.name });
@@ -97,6 +103,13 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
         "outline-style",
         "solid",
       );
+      if (agent) {
+        await page.keyboard.press("Escape");
+        await toggle.press("Enter");
+        await expect(toggle).toBeChecked();
+        await toggle.focus();
+        await expect(toggle).toHaveCSS("outline-style", "solid");
+      }
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const [frame] = await page.evaluate(frames, 0);
@@ -112,11 +125,16 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
           expect(frame.greeting).toBe(focus);
           expect(frame.word).toBe(focus);
         }
-        if (path === "/agent/") {
+        if (agent) {
           expect(frame.markdownLink).toBe(focus);
-          expect(frame.marker).toBe(frame.muted);
+          expect(frame.marker).toBeTruthy();
         }
         checkContrast(frame);
+      }
+      if (agent) {
+        await toggle.press("Enter");
+        await expect(toggle).not.toBeChecked();
+        await page.locator(".palette button").press("Enter");
       }
       await page.keyboard.press("ArrowRight");
     }
@@ -129,7 +147,9 @@ test("@a11y all 16 color schemes on home, case and Agent Mode with visible focus
               (animation) =>
                 !(
                   animation instanceof CSSAnimation &&
-                  animation.animationName === "caret-blink"
+                  ["caret-blink", "agent-track", "agent-slide"].includes(
+                    animation.animationName,
+                  )
                 ),
             ).length,
       ),

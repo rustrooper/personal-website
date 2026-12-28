@@ -28,10 +28,21 @@ function releaseStack() {
   toggle.removeAttribute("data-at-stack");
 }
 
-function setOpen(open: boolean) {
+function setOpen(open: boolean, keyboard = false) {
   releaseStack();
   if (open) document.dispatchEvent(new Event("palette-open"));
   group.inert = !open;
+  // On narrow screens the toggle leaves the tab order while samples are open.
+  if (
+    open &&
+    (keyboard ||
+      (toggle.matches(":focus") && matchMedia("(width < 768px)").matches))
+  ) {
+    group.toggleAttribute("data-keyboard", keyboard);
+    group
+      .querySelector<HTMLInputElement>(":checked")!
+      .focus({ preventScroll: true });
+  }
   toggle.setAttribute("aria-expanded", String(open));
   toggle.setAttribute(
     "aria-label",
@@ -100,13 +111,7 @@ picker.addEventListener("pointerleave", (event) => {
     setOpen(false);
 });
 toggle.addEventListener("click", (event) => {
-  setOpen(group.inert || !!entry);
-  if (!group.inert && event.detail === 0) {
-    group.toggleAttribute("data-keyboard", true);
-    group
-      .querySelector<HTMLInputElement>(":checked")!
-      .focus({ preventScroll: true });
-  }
+  setOpen(group.inert || !!entry, event.detail === 0);
 });
 document.addEventListener("menu-open", () => setOpen(false));
 document.addEventListener("keydown", (event) => {

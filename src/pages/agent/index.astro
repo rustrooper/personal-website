@@ -1,6 +1,5 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import Icon from "../../components/ui/Icon.astro";
 import { getPortfolio } from "../../lib/content/portfolio";
 import { renderPortfolioMarkdown } from "../../lib/agent/markdown";
 import { highlightMarkdown } from "../../lib/agent/highlight";
@@ -14,29 +13,72 @@ const markdown = renderPortfolioMarkdown(
 const routes = ["/", ...portfolio.projects.map((project) => project.href)];
 ---
 
-<SiteLayout profile={portfolio.profile} page="agent">
-  <h1 class="page-title">Agent Mode</h1>
-  <div class="actions agent-actions">
-    <a
-      class="back"
-      data-agent-return={JSON.stringify(routes)}
-      href="/"
-      tabindex="0"
-    >
-      <span class="action-label">
-        <Icon name="arrow" />
-        Вернуться к сайту
-      </span>
-    </a>
-    <button hidden type="button" data-copy-markdown={markdown}>
-      Скопировать Markdown
-    </button>
-    <a href="/portfolio.md" download="portfolio.md" tabindex="0">
-      <span class="action-label">Скачать portfolio.md</span>
-    </a>
-  </div>
+<SiteLayout profile={portfolio.profile} page="agent" agentReturnRoutes={routes}>
+  <button hidden type="button" lang="en" data-copy-markdown={markdown}>
+    Copy
+  </button>
   <p class="agent-status" role="status"></p>
   {/* https://docs.astro.build/en/reference/directives-reference/#sethtml — highlightMarkdown escapes every token. */}
   <pre class="agent-document"><code set:html={highlightMarkdown(markdown)} /></pre>
 </SiteLayout>
 <script src="../../scripts/copy-markdown.ts"></script>
+
+<style>
+  [data-copy-markdown] {
+    position: relative;
+    display: block;
+    margin: -8px 0 8px auto;
+    min-height: var(--target);
+    min-width: 4.5rem;
+    max-width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+  }
+  /* Keep the compact frame inside the full touch target. */
+  [data-copy-markdown]::before {
+    content: "";
+    position: absolute;
+    inset: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  [data-copy-markdown]:is(:hover, :focus-visible)::before {
+    border-color: var(--muted);
+  }
+  [data-copy-markdown][data-copied]::before {
+    border: 2px solid currentColor;
+  }
+  @media (width >= 40em) {
+    [data-copy-markdown] {
+      float: right;
+      margin: -8px 0 0 16px;
+    }
+  }
+  .agent-status {
+    color: var(--accent);
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  .agent-status:not(:empty) {
+    margin-bottom: 12px;
+  }
+  .agent-document {
+    font: 400 var(--code-size)/1.55 var(--mono);
+    letter-spacing: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .agent-document code {
+    font: inherit;
+  }
+  .agent-document :global(.md-heading) {
+    font-weight: 700;
+  }
+  .agent-document :global(.md-marker) {
+    color: var(--muted);
+  }
+  .agent-document :global(.md-link) {
+    color: var(--accent);
+  }
+</style>

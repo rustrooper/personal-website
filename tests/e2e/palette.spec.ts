@@ -94,7 +94,9 @@ test.describe("touch", () => {
       const heading = await page.locator("h1").boundingBox();
       await picker.tap();
       const menu = (await page.locator("nav button").boundingBox())!;
-      for (const action of [picker, ...(await page.getByRole("radio").all())]) {
+      await expect(picker).toBeHidden();
+      await expect(page.getByRole("radio")).toHaveCount(8);
+      for (const action of await page.getByRole("radio").all()) {
         const box = (await action.boundingBox())!;
         expect(
           box.x >= menu.x + menu.width ||
@@ -103,7 +105,8 @@ test.describe("touch", () => {
         ).toBe(true);
       }
       expect(await page.locator("h1").boundingBox()).toEqual(heading);
-      await picker.tap();
+      await page.locator("h1").tap();
+      await expect(picker).toBeVisible();
     }
   });
 
@@ -116,8 +119,8 @@ test.describe("touch", () => {
     await menu.tap();
     await picker.tap();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await expect(picker).toHaveAccessibleName("Закрыть выбор палитры");
-    await picker.tap();
+    await expect(picker).toBeHidden();
+    await page.touchscreen.tap(170, 82);
     await expect(picker).toHaveAttribute("aria-expanded", "false");
     await picker.tap();
     const radios = page.getByRole("radio");
@@ -139,5 +142,19 @@ test.describe("touch", () => {
     await menu.tap();
     await expect(picker).toHaveAttribute("aria-expanded", "false");
     await expect(menu).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("mobile keyboard selection returns focus to the stack on Escape", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const picker = page.locator(".palette button");
+    await picker.press("Enter");
+    await expect(picker).toBeHidden();
+    await expect(page.getByRole("radio").first()).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("radio").nth(1)).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(picker).toBeFocused();
   });
 });

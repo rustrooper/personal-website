@@ -36,6 +36,18 @@ test.describe("static portfolio", () => {
         ? ["intro", "projects", "technologies", "contacts"]
         : ["intro", "projects", "contacts"],
     );
+    const envelope = page.locator("#contacts summary");
+    if (profile.email) {
+      const email = page.locator("#contacts .email");
+      await expect(email).toBeHidden();
+      await envelope.press("Space");
+      await expect(email.getByRole("link")).toHaveText(profile.email);
+      await expect(email.locator("button")).toBeHidden();
+      await envelope.press("Enter");
+      await expect(email).toBeHidden();
+    } else {
+      await expect(envelope).toHaveCount(0);
+    }
     const links = page.locator("#projects a");
     const projects = await links.evaluateAll((nodes) =>
       nodes.map((node) => ({
@@ -151,7 +163,9 @@ test("@a11y Tab follows every visible action with a focus indicator", async ({
 }) => {
   for (const path of ["/", "/projects/tutormate/", "/missing/"]) {
     await page.goto(path);
-    for (const action of await page.locator("a:visible,button:visible").all()) {
+    for (const action of await page
+      .locator("a:visible,button:visible,summary:visible")
+      .all()) {
       await page.keyboard.press("Tab");
       await expect(action).toBeFocused();
       const indicator = (await action.evaluate((el) =>
