@@ -9,7 +9,7 @@
     "pnpm": "10.x"
   },
   "scripts": {
-    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "dev": "astro dev --host 0.0.0.0 --port 4321",
     "check": "astro check --minimumFailingSeverity error",
     "format": "prettier --write src tests scripts package.json tsconfig.json \"*.config.{ts,mjs}\"",
     "lint": "prettier --check src tests scripts package.json tsconfig.json \"*.config.{ts,mjs}\" && node scripts/lint-content.ts",
