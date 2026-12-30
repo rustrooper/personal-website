@@ -64,14 +64,22 @@ if (dock) {
   });
 }
 
-if (entryLink && nav?.currentEntry) {
-  entryLink.addEventListener("click", (event) => {
-    if (!sameTab(event) || entryLink.target) return;
-    const agent: AgentPosition = { scrollY };
+if (toggle && nav?.currentEntry) {
+  toggle.addEventListener("click", (event) => {
+    if (!sameTab(event) || toggle.target) return;
+    const mouseEntry =
+      event instanceof PointerEvent && event.pointerType === "mouse";
     nav.updateCurrentEntry({
-      state: { ...nav.currentEntry?.getState(), agent },
+      state: {
+        ...nav.currentEntry?.getState(),
+        mouseEntry,
+        ...(entryLink && { agent: { scrollY } }),
+      },
     });
   });
+}
+
+if (entryLink && nav?.currentEntry) {
   window.addEventListener("pageshow", () => {
     // Reload keeps the saved position and forward entries from the last visit.
     const activation = nav.activation;
@@ -86,8 +94,18 @@ if (entryLink && nav?.currentEntry) {
     const next = nav.entries()[current.index + 1];
     if (!saved || next?.url !== entryLink.href) return;
     requestAnimationFrame(() => {
-      if (entryLink.getClientRects().length)
+      if (entryLink.getClientRects().length) {
+        // A restored document can treat scripted focus as keyboard input.
+        if (activation.from?.getState()?.mouseEntry) {
+          entryLink.dataset.mouseFocus = "";
+          entryLink.addEventListener(
+            "blur",
+            () => delete entryLink.dataset.mouseFocus,
+            { once: true },
+          );
+        }
         entryLink.focus({ preventScroll: true });
+      }
       scrollTo(0, saved.scrollY);
     });
   });

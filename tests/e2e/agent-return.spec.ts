@@ -2,6 +2,39 @@ import { expect, test } from "@playwright/test";
 
 test.use({ viewport: { width: 768, height: 640 } });
 
+test("Agent Mode keeps its hover fill until the mouse leaves", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    addEventListener("pagereveal", () => {
+      requestAnimationFrame(() => {
+        const link = document.querySelector(".agent-link")!;
+        Object.assign(window, {
+          firstFill: getComputedStyle(link, "::before").opacity,
+        });
+      });
+    });
+  });
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Agent Mode" });
+  const fill = () =>
+    toggle.evaluate((el) => getComputedStyle(el, "::before").opacity);
+  await toggle.hover();
+  await expect.poll(fill).toBe("0.06");
+  for (const checked of [true, false]) {
+    await toggle.click();
+    await expect(toggle).toBeChecked({ checked });
+    expect(await page.evaluate(() => Reflect.get(window, "firstFill"))).toBe(
+      "0.06",
+    );
+    expect(await fill()).toBe("0.06");
+    await page.mouse.move(10, 10);
+    await expect.poll(fill).toBe("0");
+    await toggle.hover();
+    await expect.poll(fill).toBe("0.06");
+  }
+});
+
 for (const path of ["/", "/projects/internal-portal/"]) {
   for (const back of [true, false]) {
     test(`return from ${path} via ${back ? "history" : "switch after reload"}`, async ({

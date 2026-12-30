@@ -40,19 +40,33 @@ const title =
     <script is:inline>
       // Start the switch on the first frame, including history restores.
       // https://developer.mozilla.org/en-US/docs/Web/API/Window/pagereveal_event
+      function clearAgentHover() {
+        delete document.documentElement.dataset.agentHover;
+      }
       addEventListener("pagehide", () => {
+        clearAgentHover();
         delete document.documentElement.dataset.agentSwitch;
       });
       addEventListener("pagereveal", () => {
-        const from = window.navigation?.activation?.from?.url;
-        if (!from) return;
-        const previous = new URL(from);
+        const from = window.navigation?.activation?.from;
+        if (!from?.url) return;
+        const previous = new URL(from.url);
         if (
           previous.origin === location.origin &&
           (previous.pathname === "/agent/") !==
             (location.pathname === "/agent/")
         ) {
           document.documentElement.dataset.agentSwitch = "";
+          // Restore the fill before paint, until the browser updates :hover.
+          if (from.getState()?.mouseEntry) {
+            document.documentElement.dataset.agentHover = "";
+            document.addEventListener("pointermove", clearAgentHover, {
+              once: true,
+            });
+            document.addEventListener("pointerleave", clearAgentHover, {
+              once: true,
+            });
+          }
         }
       });
     </script>

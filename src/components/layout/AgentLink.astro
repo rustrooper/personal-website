@@ -62,12 +62,16 @@ const { returnRoutes } = Astro.props;
     transition: opacity 280ms ease-in-out;
     pointer-events: none;
   }
-  .agent-link:is(:focus-visible, :active)::before {
+  .agent-link:is(:focus-visible:not([data-mouse-focus]), :active)::before {
     opacity: 0.06;
   }
   @media (hover: hover) {
     .agent-link:hover::before {
       opacity: 0.06;
+    }
+    :global([data-agent-hover]) .agent-link::before {
+      opacity: 0.06;
+      transition: none;
     }
   }
   .agent-indicator {
