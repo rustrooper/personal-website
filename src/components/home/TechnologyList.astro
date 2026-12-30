@@ -19,7 +19,7 @@ const { groups } = Astro.props;
             <dd>
               <span>
                 {items.flatMap((name, index) => [
-                  index > 0 && ", ",
+                  index > 0 && " ",
                   <span data-technology={name.toLowerCase()}>{name}</span>,
                 ])}
               </span>
@@ -49,19 +49,104 @@ const { groups } = Astro.props;
     font-size: var(--nav-size);
     font-weight: 500;
     letter-spacing: -0.025em;
+    text-wrap: balance;
   }
   dd {
     min-width: 0;
     color: var(--ink);
     font: 400 var(--tools-size)/1.5 var(--mono);
     letter-spacing: 0;
+    word-spacing: 1ch;
+  }
+  [data-technology] {
+    display: inline-block;
+    max-width: 100%;
+    word-spacing: normal;
   }
   .technology-icons {
     display: none;
   }
+  @media (forced-colors: none) {
+    [data-technology] {
+      color: var(--technology-brand, var(--ink));
+    }
+    [data-technology="javascript"] {
+      --technology-brand: light-dark(#755700, #f7df1e);
+    }
+    [data-technology="typescript"] {
+      --technology-brand: light-dark(#225c9f, #76b9ff);
+    }
+    [data-technology="react"] {
+      --technology-brand: light-dark(#07677d, #61dafb);
+    }
+    [data-technology="next.js"] {
+      --technology-brand: light-dark(#005bea, #4d94ff);
+    }
+    [data-technology="astro"] {
+      --technology-brand: light-dark(#a63718, #ff876d);
+    }
+    [data-technology="tailwind css"] {
+      --technology-brand: light-dark(#00647c, #38bdf8);
+    }
+    [data-technology="css modules"] {
+      --technology-brand: light-dark(#7032c4, #ba92ff);
+    }
+    [data-technology="sass/scss"],
+    [data-technology="emotion"] {
+      --technology-brand: light-dark(#9b286f, #f58ecb);
+    }
+    [data-technology="redux toolkit"],
+    [data-technology="rest api / axios"] {
+      --technology-brand: light-dark(#5a369e, #c2a2ff);
+    }
+    [data-technology="zustand"] {
+      --technology-brand: light-dark(#744529, #edb282);
+    }
+    [data-technology="tanstack query"],
+    [data-technology="redis"] {
+      --technology-brand: light-dark(#ab2520, #ff8c78);
+    }
+    [data-technology="react hook form"] {
+      --technology-brand: light-dark(#a62659, #ff8cb4);
+    }
+    [data-technology="node.js"] {
+      --technology-brand: light-dark(#30651f, #92d975);
+    }
+    [data-technology="express"] {
+      --technology-brand: light-dark(#00665a, #42d9bc);
+    }
+    [data-technology="nestjs"],
+    [data-technology="jest"] {
+      --technology-brand: light-dark(#ad1740, #ff849f);
+    }
+    [data-technology="postgresql"] {
+      --technology-brand: light-dark(#33628d, #93c9ff);
+    }
+    [data-technology="prisma"] {
+      --technology-brand: light-dark(#24445b, #b6d6ef);
+    }
+    [data-technology="vitest"] {
+      --technology-brand: light-dark(#436611, #a6e05c);
+    }
+    [data-technology="playwright"] {
+      --technology-brand: light-dark(#21663a, #75db8a);
+    }
+    [data-technology="git"] {
+      --technology-brand: light-dark(#a63320, #ff826c);
+    }
+    [data-technology="docker"] {
+      --technology-brand: light-dark(#005bb5, #72baff);
+    }
+    [data-technology="vite"] {
+      --technology-brand: light-dark(#5736a4, #b69cff);
+    }
+    [data-technology="figma"] {
+      --technology-brand: light-dark(#a3332d, #ff8f7e);
+    }
+  }
   @media (width >= 768px) {
     .technology-row {
-      grid-template-columns: 10rem minmax(0, 1fr);
+      grid-template-columns: 11.5rem minmax(0, 1fr);
       align-items: baseline;
       gap: 24px;
     }
@@ -94,50 +179,8 @@ const { groups } = Astro.props;
     .technology-row:hover .technology-icons {
       opacity: 1;
     }
-    @media (forced-colors: none) {
-      .technology-row:hover [data-technology] {
-        color: var(--technology-brand, var(--ink));
-      }
-      [data-technology="javascript"] {
-        --technology-brand: light-dark(#755700, #f7df1e);
-      }
-      [data-technology="typescript"] {
-        --technology-brand: light-dark(#225c9f, #76b9ff);
-      }
-      [data-technology="react"] {
-        --technology-brand: light-dark(#07677d, #61dafb);
-      }
-      [data-technology="html"] {
-        --technology-brand: light-dark(#a63718, #ff876d);
-      }
-      [data-technology="css"] {
-        --technology-brand: light-dark(#174a9e, #82adff);
-      }
-      [data-technology="emotion"] {
-        --technology-brand: light-dark(#9b286f, #f58ecb);
-      }
-      [data-technology="redux toolkit"],
-      [data-technology="rtk query"] {
-        --technology-brand: light-dark(#5a369e, #c2a2ff);
-      }
-      [data-technology="react hook form"] {
-        --technology-brand: light-dark(#a62659, #ff8cb4);
-      }
-      [data-technology="vitest"] {
-        --technology-brand: light-dark(#436611, #a6e05c);
-      }
-      [data-technology="playwright"] {
-        --technology-brand: light-dark(#21663a, #75db8a);
-      }
-      [data-technology="git"] {
-        --technology-brand: light-dark(#a63320, #ff826c);
-      }
-      [data-technology="vite"] {
-        --technology-brand: light-dark(#5736a4, #b69cff);
-      }
-      [data-technology="figma"] {
-        --technology-brand: light-dark(#a3332d, #ff8f7e);
-      }
+    .technology-row:not(:hover) [data-technology] {
+      color: inherit;
     }
     @media (prefers-reduced-motion: no-preference) {
       .technology-icons {

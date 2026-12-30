@@ -22,7 +22,7 @@ test("static intro, project order and contacts match the collection", async ({
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   const title = page.locator("h1");
   await expect(title).toHaveAccessibleName(
-    "Привет, Я Даниил, " +
+    "Привет, я Даниил, " +
       role +
       " из " +
       city +
@@ -65,7 +65,7 @@ test("static intro, project order and contacts match the collection", async ({
     await expect(rows).toHaveCount(groups.length);
     for (const [index, { label, items }] of groups.entries()) {
       await expect(rows.nth(index).locator("dt")).toHaveText(label);
-      await expect(rows.nth(index).locator("dd")).toHaveText(items.join(", "));
+      await expect(rows.nth(index).locator("dd")).toHaveText(items.join(" "));
     }
     await expect(technologies.locator("a, button, [tabindex]")).toHaveCount(0);
     expect(html).toContain("С чем я работаю");
@@ -262,10 +262,11 @@ test("technology rows reveal brand colors and icons without moving text", async 
   await expect(icons).toHaveCSS("opacity", "0");
   await expect(javascript).toHaveCSS("color", "rgb(245, 245, 244)");
   await page.setViewportSize({ width: 767, height: 1024 });
+  await expect(javascript).toHaveCSS("color", "rgb(247, 223, 30)");
   await row.hover();
   await expect(icons).toHaveCSS("display", "none");
   await expect(row).toHaveCSS("background-color", background);
-  await expect(javascript).toHaveCSS("color", "rgb(245, 245, 244)");
+  await expect(javascript).toHaveCSS("color", "rgb(247, 223, 30)");
   await page.setViewportSize({ width: 768, height: 1024 });
   await row.hover();
   await expect(icons).toHaveCSS("opacity", "1");
@@ -280,7 +281,9 @@ test("technology rows reveal brand colors and icons without moving text", async 
 test.describe("technology list on touch", () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
 
-  test("touch leaves only text", async ({ page }, info) => {
+  test("brand colors stay visible without hover or a tap", async ({
+    page,
+  }, info) => {
     test.skip(
       !info.config.metadata.local ||
         !fixtures().profiles[0].data.technologyGroups?.length,
@@ -289,12 +292,22 @@ test.describe("technology list on touch", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     const row = page.locator("#technologies dl > div").first();
-    await row.tap();
-    await expect(row.locator(".technology-icons")).toHaveCSS("display", "none");
-    await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(row.getByText("JavaScript", { exact: true })).toHaveCSS(
+    const javascript = row.getByText("JavaScript", { exact: true });
+    for (const width of [375, 1024]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expect(javascript).toHaveCSS("color", "rgb(117, 87, 0)");
+      await row.tap();
+      await expect(javascript).toHaveCSS("color", "rgb(117, 87, 0)");
+      await expect(row.locator(".technology-icons")).toHaveCSS(
+        "display",
+        "none",
+      );
+      await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    }
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(javascript).toHaveCSS(
       "color",
-      "rgb(44, 44, 44)",
+      await row.locator("dd").evaluate((el) => getComputedStyle(el).color),
     );
   });
 });

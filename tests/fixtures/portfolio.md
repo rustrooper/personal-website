@@ -1,6 +1,6 @@
-# Даниил С. — Senior Frontend Engineer
+# Даниил С. — Senior Web Engineer
 
-Люблю делать интерфейсы, которыми удобно пользоваться и на которые приятно смотреть. **Давай вместе сделаем что-нибудь стоящее.**
+Люблю делать приложения, которыми удобно пользоваться и на которые приятно смотреть. **Давай вместе сделаем что-нибудь стоящее.**
 
 ## Проекты
 
@@ -45,11 +45,13 @@
 ## С чем я работаю
 
 - **Языки** — JavaScript, TypeScript
-- **Интерфейсы** — React, HTML, CSS, Emotion
-- **Данные** — Redux Toolkit, RTK Query
-- **Формы** — React Hook Form
-- **Тестирование** — Vitest, Playwright
-- **Инструменты** — Git, Vite, Figma
+- **Фронтенд** — React, Next.js, Astro
+- **Стилизация & UI** — Tailwind CSS, Sass/SCSS, CSS Modules, Emotion
+- **State & Данные** — Redux Toolkit, Zustand, TanStack Query, REST API / Axios, React Hook Form
+- **Бэкенд** — Node.js, NestJS, Express
+- **Базы данных и ORM** — PostgreSQL, Redis, Prisma
+- **Тестирование** — Vitest, Jest, Playwright
+- **Инструменты** — Git, Docker, Vite, Figma
 
 ## Контакты
 

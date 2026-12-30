@@ -36,11 +36,25 @@ it("defaults to draft and allows absent optional fields", () => {
 it("preserves the local technology groups and their order", () => {
   expect(profile.technologyGroups).toEqual([
     { label: "Языки", items: ["JavaScript", "TypeScript"] },
-    { label: "Интерфейсы", items: ["React", "HTML", "CSS", "Emotion"] },
-    { label: "Данные", items: ["Redux Toolkit", "RTK Query"] },
-    { label: "Формы", items: ["React Hook Form"] },
-    { label: "Тестирование", items: ["Vitest", "Playwright"] },
-    { label: "Инструменты", items: ["Git", "Vite", "Figma"] },
+    { label: "Фронтенд", items: ["React", "Next.js", "Astro"] },
+    {
+      label: "Стилизация & UI",
+      items: ["Tailwind CSS", "Sass/SCSS", "CSS Modules", "Emotion"],
+    },
+    {
+      label: "State & Данные",
+      items: [
+        "Redux Toolkit",
+        "Zustand",
+        "TanStack Query",
+        "REST API / Axios",
+        "React Hook Form",
+      ],
+    },
+    { label: "Бэкенд", items: ["Node.js", "NestJS", "Express"] },
+    { label: "Базы данных и ORM", items: ["PostgreSQL", "Redis", "Prisma"] },
+    { label: "Тестирование", items: ["Vitest", "Jest", "Playwright"] },
+    { label: "Инструменты", items: ["Git", "Docker", "Vite", "Figma"] },
   ]);
 });
 

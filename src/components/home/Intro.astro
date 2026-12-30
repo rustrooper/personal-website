@@ -23,9 +23,13 @@ const { name, role, city, intro, closing } = profile;
       decoding="async"
     />
     <h1>
-      <strong class="greeting">Привет</strong>, Я{" "}
-      <strong>{name.split(" ")[0]}</strong>, {role} {/* prettier-ignore */}
-      <span class="place">из <Icon name="city" />{city}.</span> {intro}
+      <strong class="greeting">Привет</strong>, я{" "}
+      <strong>{name.split(" ")[0]}</strong>, <span class="role">{role}</span>
+      <span class="place">
+        из <Icon name="city" />
+        {city}.
+      </span>{" "}
+      {intro}
       <br />
       <strong>
         {closing.prefix}{" "}
@@ -53,6 +57,7 @@ const { name, role, city, intro, closing } = profile;
     border-radius: 50%;
     padding: 3px;
   }
+  .role,
   .place {
     display: inline-block;
     max-width: 100%;
