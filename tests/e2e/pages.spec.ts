@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { createAxeBuilder } from "./axe.ts";
 import { fixtures } from "../fixtures/portfolio.ts";
-import { readFileSync } from "node:fs";
-import { parseFrontmatter } from "astro/markdown";
-import { profileSchema } from "../../src/lib/content/schema.ts";
+import { selectPortfolio } from "../../src/lib/content/portfolio.ts";
+import { readPublication } from "../../src/lib/content/publication.ts";
 
 test.describe("static portfolio", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
@@ -18,16 +17,10 @@ test.describe("static portfolio", () => {
       if (new URL(r.url()).origin !== origin) externalRequests.push(r.url());
     });
     await page.goto("/");
-    const profile = info.config.metadata.local
-      ? fixtures().profiles[0].data
-      : profileSchema.parse(
-          parseFrontmatter(
-            readFileSync(
-              new URL("../../src/content/profile/profile.md", import.meta.url),
-              "utf8",
-            ),
-          ).frontmatter,
-        );
+    const local = info.config.metadata.local ? fixtures() : null;
+    const { profile, projects: expectedProjects } = local
+      ? selectPortfolio(local.profiles, local.projects, "local")
+      : readPublication().portfolio;
     const ids = await page
       .locator("main > section")
       .evaluateAll((sections) => sections.map(({ id }) => id));
@@ -93,7 +86,10 @@ test.describe("static portfolio", () => {
           "data-title",
           project.slug!,
         );
-        await expect(page.locator("h1")).toHaveText(project.title!);
+        const expected = expectedProjects.find((item) => item.href === path);
+        expect(expected).toBeDefined();
+        expect(project.title).toBe(expected!.shortTitle ?? expected!.title);
+        await expect(page.locator("h1")).toHaveText(expected!.title);
       }
       const anchors = await page
         .locator("a")

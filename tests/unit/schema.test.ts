@@ -104,6 +104,18 @@ it.each(
 
 it.each([
   { title: " " },
+  { shortTitle: " " },
+  { metrics: [] },
+  { metrics: [{ label: "Time", value: "" }] },
+  { metrics: [{ label: "<i>Time</i>", value: "5 min" }] },
+  { result: undefined },
+  { result: undefined, features: [] },
+  { result: undefined, features: [{ title: " ", description: "Text" }] },
+  {
+    result: undefined,
+    features: [{ title: "Feature", description: "<b>Text</b>" }],
+  },
+  { result: "Result", features: [{ title: "Feature", description: "Text" }] },
   { order: 0 },
   { slug: "two--words" },
   { slug: "Upper" },

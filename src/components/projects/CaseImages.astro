@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import Icon from "../ui/Icon.astro";
 import type { Portfolio } from "../../lib/content/portfolio";
 type Props = Pick<Portfolio["projects"][number], "images" | "illustrations">;
 const { images, illustrations = [] } = Astro.props;
@@ -13,10 +14,26 @@ const { images, illustrations = [] } = Astro.props;
       loading="lazy"
       decoding="async"
     />
-    {caption && <figcaption>{caption}</figcaption>}
+    {illustrations[index].format === "svg" ? (
+      caption && <figcaption>{caption}</figcaption>
+    ) : (
+      <figcaption class="screenshot">
+        {caption}
+        <a
+          href={illustrations[index].src}
+          aria-label={`Открыть оригинал — ${caption ?? alt}`}
+        >
+          Открыть оригинал
+          <Icon name="arrow" />
+        </a>
+      </figcaption>
+    )}
   </figure>
 ))}
 <style>
+  figure {
+    position: relative;
+  }
   img {
     width: 100%;
     height: auto;
@@ -24,5 +41,45 @@ const { images, illustrations = [] } = Astro.props;
   }
   figcaption {
     margin-top: 12px;
+  }
+  .screenshot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 16px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink);
+  }
+  a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    cursor: zoom-in;
+  }
+  a :global(svg) {
+    width: 1em;
+    height: 1em;
+    margin-inline-end: 0.25em;
+    rotate: -45deg;
+  }
+  figure:has(a) img {
+    outline: 1px solid var(--edge);
+    outline-offset: -1px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    figure:has(a) img {
+      transition:
+        translate 200ms ease,
+        box-shadow 200ms ease;
+    }
+    figure:has(a:is(:hover, :focus-visible)) img {
+      translate: 0 -3px;
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--ink) 10%, transparent);
+    }
   }
 </style>

@@ -23,10 +23,32 @@ test("direct case URLs include the complete approved story without scripts", asy
         1,
       );
     }
-    expect((await article.innerText()).split(data.result)).toHaveLength(2);
-    await expect(article.locator(".tools")).toHaveText(
-      data.technologies.join(", "),
+    const headings = article.getByRole("heading", { level: 2 });
+    await expect(article.locator("dl dt")).toHaveText(
+      data.metrics?.map(({ label }) => label) ?? [],
     );
+    await expect(article.locator("dl dd")).toHaveText(
+      data.metrics?.map(({ value }) => value) ?? [],
+    );
+    if (data.features) {
+      await expect(headings).toHaveText(["Что реализовано", "Технологии"]);
+      await expect(article.getByRole("heading", { level: 3 })).toHaveText(
+        data.features.map((feature) => feature.title),
+      );
+      await expect(article.locator("h3 + p")).toHaveText(
+        data.features.map((feature) => feature.description),
+      );
+    } else {
+      await expect(headings).toHaveText(["Технологии"]);
+      expect((await article.innerText()).split(data.result!)).toHaveLength(2);
+    }
+    if (data.slug === "reagents") {
+      await expect(article.getByRole("listitem")).toHaveText(data.technologies);
+    } else {
+      await expect(article.locator(".tools")).toHaveText(
+        data.technologies.join(", "),
+      );
+    }
     await expect(
       article.getByRole("link", { name: "Открыть продукт" }),
     ).toHaveCount(data.productUrl ? 1 : 0);

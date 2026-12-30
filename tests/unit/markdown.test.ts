@@ -52,7 +52,7 @@ it("preserves inline Markdown, escapes plain-text fields and excludes drafts", (
     result.indexOf("### [Интерфейс"),
   );
   expect(result).not.toMatch(
-    /DRAFT_ONLY|Каталог реагентов|Схема редактирования|\r/,
+    /DRAFT_ONLY|B2B-платформа|Что реализовано|Схема редактирования|\r/,
   );
 });
 

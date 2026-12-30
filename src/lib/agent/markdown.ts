@@ -37,8 +37,22 @@ export function renderPortfolioMarkdown(
         plain([image.caption, image.alt].filter(Boolean).join(" — ")),
       );
     }
+    if (project.metrics) {
+      blocks.push(
+        project.metrics
+          .map(({ label, value }) => `- **${plain(label)}** — ${plain(value)}`)
+          .join("\n"),
+      );
+    }
+    if (project.features) {
+      blocks.push("#### Что реализовано");
+      for (const { title, description } of project.features) {
+        blocks.push(`**${plain(title)}**`, plain(description));
+      }
+    } else if (project.result) {
+      blocks.push(plain(project.result));
+    }
     blocks.push(
-      plain(project.result),
       "**Технологии** · " + project.technologies.map(plain).join(", "),
     );
     if (project.productUrl) blocks.push(link("Продукт", project.productUrl));

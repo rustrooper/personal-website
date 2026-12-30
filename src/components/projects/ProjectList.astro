@@ -15,7 +15,7 @@ const glowColors: Partial<Record<string, string>> = {
   <div data-section-content>
     <h2>Проекты</h2>
     <ul role="list">
-      {projects.map(({ slug, title, summary, href }) => (
+      {projects.map(({ slug, shortTitle, title, summary, href }) => (
         <li>
           <ProjectLink
             id={"project-" + slug}
@@ -25,7 +25,7 @@ const glowColors: Partial<Record<string, string>> = {
             tabindex="0"
           >
             <Icon slot="icon" name="project" slug={slug} />
-            <span data-title={slug}>{title}</span>
+            <span data-title={slug}>{shortTitle ?? title}</span>
           </ProjectLink>{" "}
           {summary}
         </li>

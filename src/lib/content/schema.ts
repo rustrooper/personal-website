@@ -69,27 +69,42 @@ export const profileSchema = z.strictObject({
   seo,
 });
 
-export const projectSchema = z.strictObject({
-  status,
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  order: z.int().positive(),
-  title: text,
-  summary: text,
-  result: text,
-  technologies: z
-    .array(text)
-    .min(1)
-    .refine(
-      (items) =>
-        new Set(items.map((item) => item.toLowerCase())).size === items.length,
-      "List each technology once.",
-    ),
-  productUrl: text.optional(),
-  images: z
-    .array(z.strictObject({ src: text, alt: text, caption: text.optional() }))
-    .optional(),
-  seo,
-});
+export const projectSchema = z
+  .strictObject({
+    status,
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    order: z.int().positive(),
+    title: text,
+    shortTitle: text.optional(),
+    summary: text,
+    metrics: z
+      .array(z.strictObject({ label: text, value: text }))
+      .min(1)
+      .optional(),
+    result: text.optional(),
+    features: z
+      .array(z.strictObject({ title: text, description: text }))
+      .min(1)
+      .optional(),
+    technologies: z
+      .array(text)
+      .min(1)
+      .refine(
+        (items) =>
+          new Set(items.map((item) => item.toLowerCase())).size ===
+          items.length,
+        "List each technology once.",
+      ),
+    productUrl: text.optional(),
+    images: z
+      .array(z.strictObject({ src: text, alt: text, caption: text.optional() }))
+      .optional(),
+    seo,
+  })
+  .refine(({ result, features }) => Boolean(result) !== Boolean(features), {
+    path: ["result"],
+    message: "Provide either a single result or a list of features.",
+  });
 
 // Links and images belong in the validated fields. Keep the original Markdown for export.
 export const bodySchema = z

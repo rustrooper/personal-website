@@ -50,8 +50,9 @@ test("static intro, project order and contacts match the collection", async ({
     await expect(link).toHaveCount(1);
     await expect(link).toHaveAttribute("id", "project-" + data.slug);
     await expect(link).toHaveAttribute("href", "/projects/" + data.slug + "/");
-    await expect(link).toHaveAccessibleName(data.title);
-    await expect(item).toHaveText(data.title + " " + data.summary);
+    const label = data.shortTitle ?? data.title;
+    await expect(link).toHaveAccessibleName(label);
+    await expect(item).toHaveText(label + " " + data.summary);
     expect(html).toContain(data.summary);
   }
   const groups = profiles[0].data.technologyGroups ?? [];
