@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { fixtures } from "../fixtures/portfolio.ts";
 test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
 
@@ -63,17 +64,27 @@ test("direct case URLs include the complete approved story without scripts", asy
     for (const image of data.images ?? []) {
       const img = article.getByRole("img", { name: image.alt });
       await expect(img).toHaveAttribute("loading", "lazy");
-      await expect(img).toHaveAttribute("width", "1080");
-      await expect(img).toHaveAttribute("height", "480");
+      const [width, height] =
+        image.src === "/projects/procurement-portal.png"
+          ? [1091, 453]
+          : [1080, 480];
+      await expect(img).toHaveAttribute("width", String(width));
+      await expect(img).toHaveAttribute("height", String(height));
+      await img.evaluate((el: HTMLImageElement) => el.decode());
       expect(
         await img.evaluate((el: HTMLImageElement) => [
           el.complete,
           el.naturalWidth,
           el.naturalHeight,
         ]),
-      ).toEqual([true, 1080, 480]);
+      ).toEqual([true, width, height]);
       if (image.caption)
-        await expect(article.locator("figcaption")).toHaveText(image.caption);
+        await expect(
+          article
+            .locator("figure")
+            .filter({ has: page.getByAltText(image.alt) })
+            .locator("figcaption"),
+        ).toContainText(image.caption);
     }
     for (const width of [320, 375, 768, 1440]) {
       await page.setViewportSize({ width, height: 812 });
@@ -82,4 +93,38 @@ test("direct case URLs include the complete approved story without scripts", asy
       ).toBe(width);
     }
   }
+});
+
+test("the procurement screenshot opens the original with keyboard or pointer", async ({
+  page,
+}, info) => {
+  test.skip(!info.config.metadata.local, "Local screenshot");
+  await page.goto("/projects/reagents/");
+  const link = page.getByRole("link", { name: /Открыть оригинал/ });
+  const image = page.locator("figure img");
+  const metrics = page.locator("article dl");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  if (await page.evaluate(() => CSS.supports("animation-timeline: view()"))) {
+    await expect(metrics).toHaveCSS("animation-name", "metrics-rise");
+  }
+  await link.focus();
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(image).toHaveCSS("translate", "0px -3px");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(metrics).toHaveCSS("animation-name", "none");
+  await expect(image).toHaveCSS("translate", "none");
+  const original = await link.getAttribute("href");
+  expect(original).toMatch(/\.png$/);
+  const response = await page.request.get(original!);
+  expect(
+    (await response.body()).equals(
+      readFileSync("tests/fixtures/assets/projects/procurement-portal.png"),
+    ),
+  ).toBe(true);
+  await link.press("Enter");
+  await expect(page).toHaveURL(original!);
+  await page.goBack();
+  const box = (await image.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(original!);
 });
