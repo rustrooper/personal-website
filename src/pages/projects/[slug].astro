@@ -75,7 +75,7 @@ const split = html.indexOf("</p>") + 4;
       </p>
     )}
     <h2>Технологии</h2>
-    {project.slug === "reagents" ? (
+    {project.features ? (
       <ul class="tech-tags" role="list">
         {project.technologies.map((name) => (
           <li>{name}</li>

@@ -38,6 +38,8 @@ it("preserves inline Markdown, escapes plain-text fields and excludes drafts", (
   projects[0].data.title = "Интерфейс [A] & B *";
   projects[0].body = "Первый **абзац**.\r\n\r\nВторой `a < b`.\r\n";
   projects[0].data.images = undefined;
+  projects[0].data.features = undefined;
+  projects[0].data.result = "Единый результат.";
   projects[1].data.status = "draft";
   projects[1].data.result = "DRAFT_ONLY";
   projects[2].data.productUrl = "https://company.com/a(b)?x=1&y=2";
@@ -47,12 +49,14 @@ it("preserves inline Markdown, escapes plain-text fields and excludes drafts", (
     "### [Интерфейс \\[A\\] & B \\*](https://portfolio.dev/projects/internal-portal/)",
   );
   expect(result).toContain("Первый **абзац**.\n\nВторой `a < b`.");
+  expect(result).toContain("Единый результат.");
   expect(result).toContain("[Продукт](<https://company.com/a(b)?x=1&y=2>)");
-  expect(result.indexOf("### [Календарь")).toBeLessThan(
+  expect(result).toContain("### [TutorMate");
+  expect(result.indexOf("### [TutorMate")).toBeLessThan(
     result.indexOf("### [Интерфейс"),
   );
   expect(result).not.toMatch(
-    /DRAFT_ONLY|B2B-платформа|Что реализовано|Схема редактирования|\r/,
+    /DRAFT_ONLY|B2B-платформа|Каталог продукции|Макет главной страницы портала|\r/,
   );
 });
 

@@ -39,17 +39,11 @@ it("preserves the local technology groups and their order", () => {
     { label: "Фронтенд", items: ["React", "Next.js", "Astro"] },
     {
       label: "Стилизация & UI",
-      items: ["Tailwind CSS", "Sass/SCSS", "CSS Modules", "Emotion"],
+      items: ["Tailwind CSS", "Sass/SCSS", "CSS Modules"],
     },
     {
       label: "State & Данные",
-      items: [
-        "Redux Toolkit",
-        "Zustand",
-        "TanStack Query",
-        "REST API / Axios",
-        "React Hook Form",
-      ],
+      items: ["Redux Toolkit", "Zustand", "TanStack Query", "React Hook Form"],
     },
     { label: "Бэкенд", items: ["Node.js", "NestJS", "Express"] },
     { label: "Базы данных и ORM", items: ["PostgreSQL", "Redis", "Prisma"] },
@@ -108,7 +102,7 @@ it.each([
   { metrics: [] },
   { metrics: [{ label: "Time", value: "" }] },
   { metrics: [{ label: "<i>Time</i>", value: "5 min" }] },
-  { result: undefined },
+  { result: undefined, features: undefined },
   { result: undefined, features: [] },
   { result: undefined, features: [{ title: " ", description: "Text" }] },
   {

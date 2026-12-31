@@ -15,21 +15,28 @@ const glowColors: Partial<Record<string, string>> = {
   <div data-section-content>
     <h2>Проекты</h2>
     <ul role="list">
-      {projects.map(({ slug, shortTitle, title, summary, href }) => (
-        <li>
-          <ProjectLink
-            id={"project-" + slug}
-            data-project={slug}
-            href={href}
-            glowColor={glowColors[slug]}
-            tabindex="0"
-          >
-            <Icon slot="icon" name="project" slug={slug} />
-            <span data-title={slug}>{shortTitle ?? title}</span>
-          </ProjectLink>{" "}
-          {summary}
-        </li>
-      ))}
+      {projects.map(({ slug, shortTitle, title, summary, href }) => {
+        const label = shortTitle ?? title;
+        const start = summary.indexOf(label);
+        const before = start < 0 ? summary + " " : summary.slice(0, start);
+        const after = start < 0 ? "" : summary.slice(start + label.length);
+        return (
+          <li>
+            {before}
+            <ProjectLink
+              id={"project-" + slug}
+              data-project={slug}
+              href={href}
+              glowColor={glowColors[slug]}
+              tabindex="0"
+            >
+              <Icon slot="icon" name="project" slug={slug} />
+              <span data-title={slug}>{label}</span>
+            </ProjectLink>
+            {after}
+          </li>
+        );
+      })}
     </ul>
   </div>
 </section>

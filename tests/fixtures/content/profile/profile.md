@@ -12,16 +12,9 @@ technologyGroups:
   - label: Фронтенд
     items: [React, Next.js, Astro]
   - label: Стилизация & UI
-    items: [Tailwind CSS, Sass/SCSS, CSS Modules, Emotion]
+    items: [Tailwind CSS, Sass/SCSS, CSS Modules]
   - label: State & Данные
-    items:
-      [
-        Redux Toolkit,
-        Zustand,
-        TanStack Query,
-        REST API / Axios,
-        React Hook Form,
-      ]
+    items: [Redux Toolkit, Zustand, TanStack Query, React Hook Form]
   - label: Бэкенд
     items: [Node.js, NestJS, Express]
   - label: Базы данных и ORM

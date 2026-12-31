@@ -52,8 +52,12 @@ test("static intro, project order and contacts match the collection", async ({
     await expect(link).toHaveAttribute("href", "/projects/" + data.slug + "/");
     const label = data.shortTitle ?? data.title;
     await expect(link).toHaveAccessibleName(label);
-    await expect(item).toHaveText(label + " " + data.summary);
-    expect(html).toContain(data.summary);
+    await expect(item).toHaveText(data.summary);
+    const start = data.summary.indexOf(label);
+    expect(start).toBeGreaterThan(0);
+    expect(data.summary.slice(0, start)).not.toMatch(/[.!?]/);
+    expect(html).toContain(data.summary.slice(0, start).trim());
+    expect(html).toContain(data.summary.slice(start + label.length).trim());
   }
   const groups = profiles[0].data.technologyGroups ?? [];
   const technologies = page.locator("#technologies");

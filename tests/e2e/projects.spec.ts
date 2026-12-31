@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fixtures } from "../fixtures/portfolio.ts";
+
+const imageSizes: Record<string, [number, number]> = {
+  "/projects/procurement-portal.png": [1091, 453],
+  "/projects/approval.svg": [1080, 688],
+  "/projects/tutormate.png": [1490, 779],
+};
+
 test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
 
 test("direct case URLs include the complete approved story without scripts", async ({
@@ -39,20 +46,18 @@ test("direct case URLs include the complete approved story without scripts", asy
       await expect(article.locator("h3 + p")).toHaveText(
         data.features.map((feature) => feature.description),
       );
+      await expect(article.getByRole("listitem")).toHaveText(data.technologies);
     } else {
       await expect(headings).toHaveText(["Технологии"]);
       expect((await article.innerText()).split(data.result!)).toHaveLength(2);
-    }
-    if (data.slug === "reagents") {
-      await expect(article.getByRole("listitem")).toHaveText(data.technologies);
-    } else {
       await expect(article.locator(".tools")).toHaveText(
         data.technologies.join(", "),
       );
     }
-    await expect(
-      article.getByRole("link", { name: "Открыть продукт" }),
-    ).toHaveCount(data.productUrl ? 1 : 0);
+    const product = article.getByRole("link", { name: "Открыть продукт" });
+    if (data.productUrl)
+      await expect(product).toHaveAttribute("href", data.productUrl);
+    else await expect(product).toHaveCount(0);
     await expect(article.locator(".actions a")).toHaveText([
       "К проектам",
       "Написать в Telegram",
@@ -63,11 +68,18 @@ test("direct case URLs include the complete approved story without scripts", asy
     );
     for (const image of data.images ?? []) {
       const img = article.getByRole("img", { name: image.alt });
+      const original = article.getByRole("link", {
+        name: "Открыть оригинал — " + (image.caption ?? image.alt),
+      });
+      const href = await original.getAttribute("href");
+      const response = await page.request.get(href!);
+      expect(
+        (await response.body()).equals(
+          readFileSync("tests/fixtures/assets" + image.src),
+        ),
+      ).toBe(true);
       await expect(img).toHaveAttribute("loading", "lazy");
-      const [width, height] =
-        image.src === "/projects/procurement-portal.png"
-          ? [1091, 453]
-          : [1080, 480];
+      const [width, height] = imageSizes[image.src];
       await expect(img).toHaveAttribute("width", String(width));
       await expect(img).toHaveAttribute("height", String(height));
       await img.evaluate((el: HTMLImageElement) => el.decode());
@@ -115,12 +127,6 @@ test("the procurement screenshot opens the original with keyboard or pointer", a
   await expect(image).toHaveCSS("translate", "none");
   const original = await link.getAttribute("href");
   expect(original).toMatch(/\.png$/);
-  const response = await page.request.get(original!);
-  expect(
-    (await response.body()).equals(
-      readFileSync("tests/fixtures/assets/projects/procurement-portal.png"),
-    ),
-  ).toBe(true);
   await link.press("Enter");
   await expect(page).toHaveURL(original!);
   await page.goBack();

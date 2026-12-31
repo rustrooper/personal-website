@@ -14,20 +14,16 @@ const { images, illustrations = [] } = Astro.props;
       loading="lazy"
       decoding="async"
     />
-    {illustrations[index].format === "svg" ? (
-      caption && <figcaption>{caption}</figcaption>
-    ) : (
-      <figcaption class="screenshot">
-        {caption}
-        <a
-          href={illustrations[index].src}
-          aria-label={`Открыть оригинал — ${caption ?? alt}`}
-        >
-          Открыть оригинал
-          <Icon name="arrow" />
-        </a>
-      </figcaption>
-    )}
+    <figcaption>
+      {caption}
+      <a
+        href={illustrations[index].src}
+        aria-label={`Открыть оригинал — ${caption ?? alt}`}
+      >
+        Открыть оригинал
+        <Icon name="arrow" />
+      </a>
+    </figcaption>
   </figure>
 ))}
 <style>
@@ -38,11 +34,11 @@ const { images, illustrations = [] } = Astro.props;
     width: 100%;
     height: auto;
     border-radius: 8px;
+    outline: 1px solid var(--edge);
+    outline-offset: -1px;
   }
   figcaption {
     margin-top: 12px;
-  }
-  .screenshot {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -67,12 +63,8 @@ const { images, illustrations = [] } = Astro.props;
     margin-inline-end: 0.25em;
     rotate: -45deg;
   }
-  figure:has(a) img {
-    outline: 1px solid var(--edge);
-    outline-offset: -1px;
-  }
   @media (prefers-reduced-motion: no-preference) {
-    figure:has(a) img {
+    img {
       transition:
         translate 200ms ease,
         box-shadow 200ms ease;

@@ -109,7 +109,7 @@ it("reports the missing field without quoting private data", () => {
   expect(() => readPublication(root)).not.toThrow(/PRIVATE_NAME/);
 });
 it("requires every referenced illustration", () => {
-  unlinkSync(join(root, "src/assets/projects/route.svg"));
+  unlinkSync(join(root, "src/assets/projects/approval.svg"));
   expect(() => readPublication(root)).toThrow(
     "internal-portal.md.images.0.src",
   );
